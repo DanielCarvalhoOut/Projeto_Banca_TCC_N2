@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Alert from '../components/Alert';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
@@ -7,20 +7,20 @@ import Card from '../components/Card';
 import Icon, { type IconName } from '../components/Icon';
 import Carregando from '../components/Carregando';
 import Ilustracao from '../components/Ilustracao';
+import ItemNotificacao from '../components/ItemNotificacao';
 import PageHeader from '../components/PageHeader';
 import { useAuth } from '../context/AuthContext';
+import { useNotificacoes } from '../context/NotificacoesContext';
 import type { ArquivoTcc } from '../models/ArquivoTcc';
-import type { Notificacao } from '../models/Notificacao';
 import type { PeriodoLetivo } from '../models/PeriodoLetivo';
 import type { StatusTcc, Tcc } from '../models/Tcc';
 import { alunoService } from '../services/alunoService';
 import { arquivoService } from '../services/arquivoService';
-import { notificacaoService } from '../services/notificacaoService';
 import { periodoService } from '../services/periodoService';
 import { professorService } from '../services/professorService';
 import { tccService } from '../services/tccService';
 import { usuarioService } from '../services/usuarioService';
-import { formatarData, formatarDataHora, rotuloStatusTcc, varianteStatusTcc } from '../utils/formatadores';
+import { formatarData, rotuloStatusTcc, varianteStatusTcc } from '../utils/formatadores';
 
 const etapas = ['TCC cadastrado', 'PDF pré-banca aprovado', 'Solicitar banca', 'Defesa', 'Versão final'];
 
@@ -33,6 +33,75 @@ const etapaAtual: Record<StatusTcc, number> = {
   APROVADO_COM_RESSALVAS: 4,
   CONCLUIDO: 5,
 };
+
+interface ProximaAcao {
+  titulo: string;
+  descricao: string;
+  rota?: string;
+  botao?: string;
+}
+
+function definirProximaAcao(tcc: Tcc, pdf: ArquivoTcc | null, periodo: PeriodoLetivo | null): ProximaAcao {
+  const prazo = (data?: string) => (data ? ` até ${formatarData(data)}` : '');
+  switch (tcc.status) {
+    case 'EM_ANDAMENTO':
+      if (!pdf) {
+        return {
+          titulo: 'Envie o PDF de pré-banca',
+          descricao: `O orientador precisa aprovar o PDF${prazo(periodo?.prazoEnvioPreBanca)} para liberar a banca.`,
+          rota: '/envio-pdf',
+          botao: 'Enviar PDF',
+        };
+      }
+      if (pdf.status === 'REJEITADO') {
+        return {
+          titulo: 'Envie uma nova versão do PDF',
+          descricao: 'O orientador rejeitou a última versão. Veja a observação e envie de novo.',
+          rota: '/envio-pdf',
+          botao: 'Enviar nova versão',
+        };
+      }
+      return {
+        titulo: 'Aguarde a análise do orientador',
+        descricao: `A versão v${pdf.versao} está em análise. Você recebe uma notificação quando ele responder.`,
+      };
+    case 'APTO_BANCA':
+      return {
+        titulo: 'Solicite a sua banca',
+        descricao: `Escolha os avaliadores e um horário livre${prazo(periodo?.fimAgendamento)}.`,
+        rota: '/solicitar-banca',
+        botao: 'Solicitar banca',
+      };
+    case 'AGENDADO':
+      return {
+        titulo: 'Prepare-se para a defesa',
+        descricao: 'Sua banca está marcada. Acompanhe as notificações para ver a confirmação e o local.',
+        rota: '/notificacoes',
+        botao: 'Ver notificações',
+      };
+    case 'APROVADO_COM_RESSALVAS':
+      return {
+        titulo: 'Faça as correções e envie a versão final',
+        descricao: `A banca pediu correções. Envie a versão final${prazo(periodo?.prazoEnvioVersaoFinal)}.`,
+        rota: '/envio-pdf',
+        botao: 'Enviar versão final',
+      };
+    case 'APROVADO':
+      return {
+        titulo: 'Envie a versão final',
+        descricao: `Parabéns pela aprovação! Envie a versão final${prazo(periodo?.prazoEnvioVersaoFinal)}.`,
+        rota: '/envio-pdf',
+        botao: 'Enviar versão final',
+      };
+    case 'REPROVADO':
+      return {
+        titulo: 'Converse com seu orientador',
+        descricao: 'O TCC não foi aprovado nesta banca. Combine com o orientador os próximos passos.',
+      };
+    default:
+      return { titulo: 'TCC concluído', descricao: 'Todas as etapas foram finalizadas.' };
+  }
+}
 
 interface Orientacao {
   orientador: string;
@@ -47,7 +116,7 @@ export default function PainelAluno() {
   const [orientacao, setOrientacao] = useState<Orientacao>({ orientador: '—', coorientador: null });
   const [periodo, setPeriodo] = useState<PeriodoLetivo | null>(null);
   const [ultimoPdf, setUltimoPdf] = useState<ArquivoTcc | null>(null);
-  const [notificacoes, setNotificacoes] = useState<Notificacao[]>([]);
+  const { notificacoes, marcarComoLida } = useNotificacoes();
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -63,11 +132,7 @@ export default function PainelAluno() {
     const carregar = async () => {
       setCarregando(true);
       try {
-        const [aluno, listaNotificacoes] = await Promise.all([
-          alunoService.buscarPorUsuarioId(user.id),
-          notificacaoService.listarPorUsuarioId(user.id),
-        ]);
-        setNotificacoes(listaNotificacoes.slice(0, 5));
+        const aluno = await alunoService.buscarPorUsuarioId(user.id);
         if (!aluno) return;
 
         const tccs = await tccService.buscarPorAlunoId(aluno.id);
@@ -108,6 +173,8 @@ export default function PainelAluno() {
       : ultimoPdf.status === 'REJEITADO'
         ? { texto: `PDF rejeitado (v${ultimoPdf.versao})`, classe: 'status-erro', icone: 'x-circle' }
         : { texto: `PDF em análise (v${ultimoPdf.versao})`, classe: 'status-pendente', icone: 'hourglass-split' };
+
+  const proximaAcao = tcc ? definirProximaAcao(tcc, ultimoPdf, periodo) : null;
 
   return (
     <div>
@@ -159,6 +226,24 @@ export default function PainelAluno() {
               })}
             </ol>
           </section>
+
+          {proximaAcao && (
+            <section className="proxima-acao" aria-label="Próxima ação">
+              <span className="acao-icone">
+                <Icon name="arrow-right" />
+              </span>
+              <span className="acao-corpo">
+                <span className="eyebrow">Próxima ação</span>
+                <strong>{proximaAcao.titulo}</strong>
+                <span className="text-secondary small">{proximaAcao.descricao}</span>
+              </span>
+              {proximaAcao.rota && proximaAcao.botao && (
+                <Link to={proximaAcao.rota} className="btn btn-primary btn-sm">
+                  {proximaAcao.botao}
+                </Link>
+              )}
+            </section>
+          )}
 
           <div className="row g-3 mb-4">
             <div className="col-12 col-md-4">
@@ -224,20 +309,9 @@ export default function PainelAluno() {
           <p className="text-muted small mb-0">Nenhuma notificação por enquanto.</p>
         ) : (
           <ul className="lista-notificacoes">
-            {notificacoes.map((n) => {
-              const positiva = n.tipo === 'ENVIO_ARQUIVO' || n.tipo === 'RESULTADO';
-              return (
-                <li key={n.id}>
-                  <div className="d-flex align-items-start gap-3">
-                    <span className={`notificacao-icone ${positiva ? 'positivo' : ''}`}>
-                      <Icon name={positiva ? 'check-lg' : n.tipo === 'CONVITE' ? 'people' : 'clock'} />
-                    </span>
-                    <span className={`small pt-1 ${n.lida ? 'text-secondary' : 'fw-medium'}`}>{n.mensagem}</span>
-                  </div>
-                  <span className="text-muted small text-nowrap pt-1">{formatarDataHora(n.enviadaEm)}</span>
-                </li>
-              );
-            })}
+            {notificacoes.slice(0, 5).map((n) => (
+              <ItemNotificacao key={n.id} notificacao={n} aoMarcarComoLida={marcarComoLida} />
+            ))}
           </ul>
         )}
       </Card>

@@ -44,3 +44,30 @@ export function horariosLivresEmComum(
 
   return Array.from(horarios).sort();
 }
+
+export interface Ocupacao {
+  professorId: number;
+  inicio: number;
+  fim: number;
+}
+
+export function removerHorariosOcupados(
+  horarios: string[],
+  professorIds: number[],
+  ocupacoes: Ocupacao[],
+  duracaoMinutos: number
+): string[] {
+  const duracao = duracaoMinutos * 60000;
+  return horarios.filter((iso) => {
+    const inicio = new Date(iso).getTime();
+    const fim = inicio + duracao;
+    return !ocupacoes.some((o) => professorIds.includes(o.professorId) && o.inicio < fim && inicio < o.fim);
+  });
+}
+
+export function intervalosSeSobrepoem(
+  a: Pick<DisponibilidadeProfessor, 'inicio' | 'fim'>,
+  b: Pick<DisponibilidadeProfessor, 'inicio' | 'fim'>
+): boolean {
+  return a.inicio < b.fim && b.inicio < a.fim;
+}

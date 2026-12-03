@@ -16,13 +16,18 @@ import type { ArquivoTcc } from '../models/ArquivoTcc';
 import {
   bancaAtiva,
   encontrarConflitoDeSala,
+  fimDaBanca,
+  inicioDaBanca,
   type Banca,
   type ModalidadeBanca,
 } from '../models/Banca';
 import {
   horariosLivresEmComum,
+  removerHorariosOcupados,
+  type Ocupacao,
   type DisponibilidadeProfessor,
 } from '../models/DisponibilidadeProfessor';
+import type { MembroBanca } from '../models/MembroBanca';
 import type { PeriodoLetivo } from '../models/PeriodoLetivo';
 import type { Sala } from '../models/Sala';
 import type { Tcc } from '../models/Tcc';
@@ -96,7 +101,9 @@ export default function SolicitarBanca() {
   const [professores, setProfessores] = useState<ProfessorOpcao[]>([]);
   const [salas, setSalas] = useState<Sala[]>([]);
   const [bancas, setBancas] = useState<Banca[]>([]);
+  const [coordenadores, setCoordenadores] = useState<number[]>([]);
   const [disponibilidades, setDisponibilidades] = useState<DisponibilidadeProfessor[]>([]);
+  const [membros, setMembros] = useState<MembroBanca[]>([]);
 
   const [modalidade, setModalidade] = useState<ModalidadeBanca>('PRESENCIAL');
   const [form, setForm] = useState<FormBanca>({
@@ -132,13 +139,14 @@ export default function SolicitarBanca() {
         const atual = tccs[0];
         setTcc(atual);
 
-        const [listaProfessores, usuarios, listaSalas, listaBancas, listaDisp, arquivos, periodoTcc] =
+        const [listaProfessores, usuarios, listaSalas, listaBancas, listaDisp, listaMembros, arquivos, periodoTcc] =
           await Promise.all([
             professorService.listar(),
             usuarioService.listar(),
             salaService.listar(),
             bancaService.listar(),
             disponibilidadeService.listar(),
+            membroBancaService.listar(),
             arquivoService.listarPorTccId(atual.id),
             periodoService.buscarPorId(atual.periodoId),
           ]);
@@ -148,10 +156,12 @@ export default function SolicitarBanca() {
           return { id: p.id, usuarioId: p.usuarioId, nome: p.externo ? `${nome} (externo – ${p.instituicaoOrigem})` : nome };
         });
         setProfessores(opcoes);
+        setCoordenadores(usuarios.filter((u) => u.perfil === 'COORDENADOR' && u.ativo).map((u) => u.id));
         setOrientador(opcoes.find((p) => p.id === atual.orientadorId) ?? null);
         setSalas(listaSalas);
         setBancas(listaBancas);
         setDisponibilidades(listaDisp);
+        setMembros(listaMembros);
         setPeriodo(periodoTcc);
 
         const aprovado = arquivos.find((a) => a.tipo === 'PRE_BANCA' && a.status === 'APROVADO_ORIENTADOR');
@@ -189,13 +199,25 @@ export default function SolicitarBanca() {
     [orientador, form.avaliador1, form.avaliador2]
   );
 
+  const ocupacoes = useMemo<Ocupacao[]>(
+    () =>
+      membros.flatMap((m) => {
+        const banca = bancas.find((b) => b.id === m.bancaId);
+        if (!banca || !bancaAtiva(banca) || m.statusConvite === 'RECUSADO') return [];
+        return [{ professorId: m.professorId, inicio: inicioDaBanca(banca), fim: fimDaBanca(banca) }];
+      }),
+    [membros, bancas]
+  );
+
   const horariosLivres = useMemo(() => {
     if (!periodo || titulares.length < 3) return [];
-    return horariosLivresEmComum(titulares, disponibilidades, Number(form.duracao), {
+    const duracao = Number(form.duracao);
+    const emComum = horariosLivresEmComum(titulares, disponibilidades, duracao, {
       inicio: periodo.inicioAgendamento,
       fim: periodo.fimAgendamento,
     });
-  }, [titulares, disponibilidades, form.duracao, periodo]);
+    return removerHorariosOcupados(emComum, titulares, ocupacoes, duracao);
+  }, [titulares, disponibilidades, ocupacoes, form.duracao, periodo]);
 
   const horariosPorDia = useMemo(() => {
     const grupos: Record<string, string[]> = {};
@@ -239,13 +261,16 @@ export default function SolicitarBanca() {
     if (form.suplente && [form.avaliador1, form.avaliador2].includes(form.suplente)) {
       novos.suplente = 'O suplente não pode ser um dos avaliadores.';
     }
-    if (!form.data) novos.data = 'Informe a data da defesa.';
+    if (!form.data) novos.data = 'Escolha um dos horários livres.';
     else if (periodo && (form.data < periodo.inicioAgendamento || form.data > periodo.fimAgendamento)) {
       novos.data = `A data deve estar dentro da janela de agendamento (${formatarData(
         periodo.inicioAgendamento
       )} a ${formatarData(periodo.fimAgendamento)}).`;
     }
-    if (!form.hora) novos.hora = 'Informe o horário de início.';
+    if (!form.hora) novos.hora = 'Escolha um dos horários livres.';
+    else if (!novos.data && !horariosLivres.includes(dataHoraInicio)) {
+      novos.hora = 'Esse horário não está livre para os professores escolhidos. Escolha outro.';
+    }
     if (usaSala && !form.salaId) novos.salaId = 'Selecione a sala.';
     if (conflito) {
       novos.salaId = `Sala ocupada: já existe uma banca das ${formatarDataHora(conflito.dataHoraInicio)} nesse horário.`;
@@ -308,6 +333,17 @@ export default function SolicitarBanca() {
             enviadaEm: agora,
           });
         }
+      }
+
+      for (const usuarioId of coordenadores) {
+        await notificacaoService.criar({
+          usuarioId,
+          bancaId: banca.id,
+          tipo: 'AGENDAMENTO',
+          mensagem: `Nova solicitação de banca: "${tcc.titulo}" em ${formatarDataHora(dataHoraInicio)}. Aguardando confirmação.`,
+          lida: false,
+          enviadaEm: agora,
+        });
       }
 
       setBancas((atuais) => [...atuais, banca]);
@@ -420,14 +456,15 @@ export default function SolicitarBanca() {
                     `Janela de agendamento: ${formatarData(periodo.inicioAgendamento)} a ${formatarData(
                       periodo.fimAgendamento
                     )}. `}
-                  Clique em um horário para preencher a data e a hora.
+                  Só aparecem os horários em que os três professores estão disponíveis e sem outra banca.
                 </p>
 
                 {titulares.length < 3 ? (
                   <p className="small text-muted">Escolha os dois avaliadores para ver os horários em comum.</p>
                 ) : horariosLivres.length === 0 ? (
                   <p className="small text-muted">
-                    Nenhum horário em comum cadastrado para esses professores. Informe a data e a hora manualmente.
+                    Nenhum horário livre em comum para esses professores com essa duração. Escolha outros
+                    avaliadores ou uma duração menor.
                   </p>
                 ) : (
                   <div className="row g-2 text-center mb-3">
@@ -450,30 +487,16 @@ export default function SolicitarBanca() {
                   </div>
                 )}
 
-                <div className="row">
-                  <div className="col-12 col-md-6">
-                    <Input
-                      label="Data"
-                      type="date"
-                      name="data"
-                      value={form.data}
-                      min={periodo?.inicioAgendamento}
-                      max={periodo?.fimAgendamento}
-                      onChange={alterar}
-                      error={erros.data}
-                    />
-                  </div>
-                  <div className="col-12 col-md-6">
-                    <Input
-                      label="Horário de início"
-                      type="time"
-                      name="hora"
-                      value={form.hora}
-                      onChange={alterar}
-                      error={erros.hora}
-                    />
-                  </div>
-                </div>
+                <p className="small mb-0" aria-live="polite">
+                  {dataHoraInicio ? (
+                    <>
+                      Horário escolhido: <strong>{formatarDataHora(dataHoraInicio)}</strong>
+                    </>
+                  ) : (
+                    <span className="text-secondary">Nenhum horário escolhido.</span>
+                  )}
+                </p>
+                {(erros.data || erros.hora) && <div className="text-danger small mt-1">{erros.data ?? erros.hora}</div>}
               </Card>
             </div>
 

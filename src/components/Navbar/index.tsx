@@ -6,6 +6,7 @@ import { periodoService } from '../../services/periodoService';
 import { encontrarVigente } from '../../utils/periodos';
 import BotaoTema from '../BotaoTema';
 import Icon from '../Icon';
+import PainelNotificacoes from '../PainelNotificacoes';
 
 const rotuloPerfil: Record<PerfilUsuario, string> = {
   ALUNO: 'Aluno',
@@ -58,9 +59,7 @@ export default function Navbar() {
 
       <div className="d-flex align-items-center gap-2">
         <BotaoTema />
-        <button type="button" className="icon-button sino" aria-label="Notificações">
-          <Icon name="bell" />
-        </button>
+        <PainelNotificacoes />
 
         <div className="position-relative" ref={menuRef}>
           <button

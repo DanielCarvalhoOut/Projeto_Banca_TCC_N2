@@ -68,10 +68,10 @@ Todos usam a senha `123`. Na tela de login, os botões de atalho preenchem os tr
 | RF12 | Agenda de bancas com busca, filtro por status, exportação em CSV e as ações de confirmar, reagendar e cancelar | Coordenador | `/agenda-bancas` |
 | RF13 | Registro da nota (0 a 10) e do parecer de cada membro | Professor | `/avaliacao-banca` |
 | RF14 | Cálculo da média dos titulares e do resultado (reprovado abaixo de 6,0; aprovado com ressalvas se algum membro pedir correções; aprovado nos demais casos) | Sistema | `models/Avaliacao.ts` |
-| RF15 | Horários livres em comum dos membros escolhidos, a partir das disponibilidades cadastradas | Aluno | `/solicitar-banca` |
+| RF15 | O professor cadastra seus horários disponíveis; na solicitação, o aluno só escolhe entre os horários livres em comum dos três titulares, sem os que já têm outra banca | Professor, Aluno | `/disponibilidade`, `/solicitar-banca` |
 | RF16 | Ata da banca com dados da defesa, notas, pareceres, resultado e espaço para assinaturas, pronta para imprimir ou salvar em PDF; a coordenação marca a ata como assinada | Professor, Coordenador | `/atas/:bancaId` |
-| RF17 | Notificações de envio, agendamento e resultado, listadas no painel do aluno | Aluno | `/painel-aluno` |
-| RF18 | Painel do aluno com as etapas do TCC e os prazos; indicadores de bancas solicitadas, confirmadas e realizadas na agenda | Todos | `/painel-aluno`, `/agenda-bancas` |
+| RF17 | Sino com contador de não lidas e lista das notificações (convite, agendamento, envio de PDF e resultado); marcar uma ou todas como lidas e página com filtros | Todos | sino do topo, `/notificacoes` |
+| RF18 | Painel inicial de cada perfil: indicadores de bancas solicitadas, confirmadas e realizadas e lista de próximas ações (convites para aceitar ou recusar, PDFs para analisar, notas e atas pendentes, bancas para confirmar); o aluno vê as etapas, os prazos e a próxima ação | Todos | `/painel`, `/painel-aluno` |
 
 Também há tema claro e escuro, com botão na barra superior e no login.
 
