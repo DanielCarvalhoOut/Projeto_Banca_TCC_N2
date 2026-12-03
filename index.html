@@ -11,6 +11,14 @@
       href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
+    <script>
+      (function () {
+        var salvo = localStorage.getItem('bancatcc_tema');
+        var escuro = salvo ? salvo === 'escuro' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.tema = escuro ? 'escuro' : 'claro';
+        document.documentElement.dataset.bsTheme = escuro ? 'dark' : 'light';
+      })();
+    </script>
     <title>BancaTCC · Agendamento de bancas de TCC</title>
   </head>
   <body>

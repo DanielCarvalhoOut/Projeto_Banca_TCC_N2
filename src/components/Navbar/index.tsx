@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import type { PerfilUsuario } from '../../models/Usuario';
+import BotaoTema from '../BotaoTema';
 import Icon from '../Icon';
 
 const rotuloPerfil: Record<PerfilUsuario, string> = {
@@ -40,6 +41,7 @@ export default function Navbar() {
       </span>
 
       <div className="d-flex align-items-center gap-2">
+        <BotaoTema />
         <button type="button" className="icon-button sino" aria-label="Notificações">
           <Icon name="bell" />
         </button>
