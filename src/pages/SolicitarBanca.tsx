@@ -32,7 +32,13 @@ import { professorService } from '../services/professorService';
 import { salaService } from '../services/salaService';
 import { tccService } from '../services/tccService';
 import { usuarioService } from '../services/usuarioService';
-import { formatarData, formatarDataHora, formatarTamanho } from '../utils/formatadores';
+import {
+  formatarData,
+  formatarDataHora,
+  formatarTamanho,
+  rotuloStatusBanca,
+  rotuloStatusTcc,
+} from '../utils/formatadores';
 
 interface ProfessorOpcao {
   id: number;
@@ -149,13 +155,13 @@ export default function SolicitarBanca() {
         const bancaEmAndamento = listaBancas.find((b) => b.tccId === atual.id && bancaAtiva(b));
         if (bancaEmAndamento) {
           setBloqueio(
-            `Seu TCC já tem uma banca ${bancaEmAndamento.status} para ${formatarDataHora(
+            `Seu TCC já tem uma banca ${rotuloStatusBanca[bancaEmAndamento.status].toLowerCase()} para ${formatarDataHora(
               bancaEmAndamento.dataHoraInicio
             )}. Acompanhe o andamento pelo painel.`
           );
         } else if (atual.status !== 'APTO_BANCA') {
           setBloqueio(
-            `A solicitação só é permitida para TCC com status APTO_BANCA. Status atual: ${atual.status}.`
+            `A solicitação só é permitida para TCC com status “Apto para banca”. Status atual: ${rotuloStatusTcc[atual.status]}.`
           );
         } else if (!aprovado) {
           setBloqueio('Nenhuma versão PRE_BANCA aprovada pelo orientador foi encontrada.');

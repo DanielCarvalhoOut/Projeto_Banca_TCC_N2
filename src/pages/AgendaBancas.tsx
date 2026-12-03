@@ -32,6 +32,8 @@ import { usuarioService } from '../services/usuarioService';
 import {
   formatarData,
   formatarDataHora,
+  rotuloResultado,
+  rotuloStatusBanca,
   varianteResultado,
   varianteStatusBanca,
 } from '../utils/formatadores';
@@ -324,7 +326,7 @@ export default function AgendaBancas() {
     },
     {
       header: 'Status',
-      render: (l) => <Badge variant={varianteStatusBanca[l.banca.status]}>{l.banca.status}</Badge>,
+      render: (l) => <Badge variant={varianteStatusBanca[l.banca.status]}>{rotuloStatusBanca[l.banca.status]}</Badge>,
     },
   ];
 
@@ -523,12 +525,12 @@ export default function AgendaBancas() {
               )}
               <li>
                 <strong>Status:</strong>{' '}
-                <Badge variant={varianteStatusBanca[detalhes.banca.status]}>{detalhes.banca.status}</Badge>
+                <Badge variant={varianteStatusBanca[detalhes.banca.status]}>{rotuloStatusBanca[detalhes.banca.status]}</Badge>
               </li>
               {detalhes.banca.resultado && (
                 <li className="mt-1">
                   <strong>Resultado:</strong>{' '}
-                  <Badge variant={varianteResultado[detalhes.banca.resultado]}>{detalhes.banca.resultado}</Badge>{' '}
+                  <Badge variant={varianteResultado[detalhes.banca.resultado]}>{rotuloResultado[detalhes.banca.resultado]}</Badge>{' '}
                   · nota final {detalhes.banca.notaFinal?.toFixed(2).replace('.', ',')}
                 </li>
               )}

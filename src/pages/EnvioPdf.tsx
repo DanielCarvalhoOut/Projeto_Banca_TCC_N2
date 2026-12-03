@@ -5,6 +5,7 @@ import Badge from '../components/Badge';
 import Button from '../components/Button';
 import Card from '../components/Card';
 import Icon from '../components/Icon';
+import Ilustracao from '../components/Ilustracao';
 import PageHeader from '../components/PageHeader';
 import Select from '../components/Select';
 import Table, { type Column } from '../components/Table';
@@ -15,14 +16,20 @@ import type { Tcc } from '../models/Tcc';
 import { alunoService } from '../services/alunoService';
 import { arquivoService } from '../services/arquivoService';
 import { tccService } from '../services/tccService';
-import { formatarDataHora, formatarTamanho, varianteStatusArquivo } from '../utils/formatadores';
+import {
+  formatarDataHora,
+  formatarTamanho,
+  rotuloStatusArquivo,
+  rotuloTipoArquivo,
+  varianteStatusArquivo,
+} from '../utils/formatadores';
 
 const TAMANHO_MAXIMO = 20 * 1024 * 1024;
 
 const opcoesTipo: { value: TipoArquivoTcc; label: string }[] = [
-  { value: 'PRE_BANCA', label: 'PRE_BANCA — versão para a banca' },
-  { value: 'VERSAO_CORRIGIDA', label: 'VERSAO_CORRIGIDA — correções solicitadas' },
-  { value: 'VERSAO_FINAL', label: 'VERSAO_FINAL — pós-defesa aprovado' },
+  { value: 'PRE_BANCA', label: 'Pré-banca — versão para a banca' },
+  { value: 'VERSAO_CORRIGIDA', label: 'Versão corrigida — correções solicitadas' },
+  { value: 'VERSAO_FINAL', label: 'Versão final — após a defesa aprovada' },
 ];
 
 function validarArquivo(arquivo: File): string | null {
@@ -148,13 +155,20 @@ export default function EnvioPdf() {
 
   const colunas: Column<ArquivoTcc>[] = [
     { header: 'Versão', render: (a) => <span className="fw-semibold">v{a.versao}</span> },
-    { header: 'Tipo', accessor: 'tipo' },
-    { header: 'Enviado em', render: (a) => formatarDataHora(a.enviadoEm) },
-    { header: 'Tamanho', render: (a) => formatarTamanho(a.tamanhoBytes) },
-    { header: 'Status', render: (a) => <Badge variant={varianteStatusArquivo[a.status]}>{a.status}</Badge> },
+    { header: 'Tipo', render: (a) => <span className="text-nowrap">{rotuloTipoArquivo[a.tipo]}</span> },
     {
-      header: 'Observação',
-      render: (a) => <span className="small text-secondary">{a.observacao || '—'}</span>,
+      header: 'Enviado em',
+      render: (a) => <span className="text-nowrap">{formatarDataHora(a.enviadoEm)}</span>,
+    },
+    { header: 'Tamanho', render: (a) => <span className="text-nowrap">{formatarTamanho(a.tamanhoBytes)}</span> },
+    {
+      header: 'Status e observação',
+      render: (a) => (
+        <div className="historico-status">
+          <Badge variant={varianteStatusArquivo[a.status]}>{rotuloStatusArquivo[a.status]}</Badge>
+          {a.observacao && <span className="historico-observacao">{a.observacao}</span>}
+        </div>
+      ),
     },
   ];
 
@@ -224,7 +238,7 @@ export default function EnvioPdf() {
                 onDragLeave={() => setArrastando(false)}
                 onDrop={aoSoltar}
               >
-                <Icon name="cloud-arrow-up" className="upload-dropzone-icone" />
+                <Ilustracao nome="envio" largura={150} className="upload-dropzone-ilustracao" />
                 <div className="fw-semibold text-dark mb-1">Arraste o PDF aqui</div>
                 <div className="text-secondary small">ou clique para selecionar · somente .pdf · máx. 20 MB</div>
               </div>

@@ -1,5 +1,5 @@
 import type { BadgeVariant } from '../components/Badge';
-import type { StatusArquivoTcc } from '../models/ArquivoTcc';
+import type { StatusArquivoTcc, TipoArquivoTcc } from '../models/ArquivoTcc';
 import type { ResultadoBanca, StatusBanca } from '../models/Banca';
 import type { StatusTcc } from '../models/Tcc';
 
@@ -15,6 +15,43 @@ export function formatarData(iso: string): string {
   const [ano, mes, dia] = iso.slice(0, 10).split('-');
   return `${dia}/${mes}/${ano}`;
 }
+
+export const rotuloTipoArquivo: Record<TipoArquivoTcc, string> = {
+  PRE_BANCA: 'Pré-banca',
+  VERSAO_CORRIGIDA: 'Versão corrigida',
+  VERSAO_FINAL: 'Versão final',
+};
+
+export const rotuloStatusArquivo: Record<StatusArquivoTcc, string> = {
+  PENDENTE: 'Pendente',
+  APROVADO_ORIENTADOR: 'Aprovado pelo orientador',
+  REJEITADO: 'Rejeitado',
+  PUBLICADO: 'Publicado',
+};
+
+export const rotuloStatusBanca: Record<StatusBanca, string> = {
+  SOLICITADA: 'Solicitada',
+  REAGENDADA: 'Reagendada',
+  CONFIRMADA: 'Confirmada',
+  REALIZADA: 'Realizada',
+  CANCELADA: 'Cancelada',
+};
+
+export const rotuloResultado: Record<ResultadoBanca, string> = {
+  APROVADO: 'Aprovado',
+  APROVADO_COM_RESSALVAS: 'Aprovado com ressalvas',
+  REPROVADO: 'Reprovado',
+};
+
+export const rotuloStatusTcc: Record<StatusTcc, string> = {
+  EM_ANDAMENTO: 'Em andamento',
+  APTO_BANCA: 'Apto para banca',
+  AGENDADO: 'Banca agendada',
+  APROVADO: 'Aprovado',
+  APROVADO_COM_RESSALVAS: 'Aprovado com ressalvas',
+  REPROVADO: 'Reprovado',
+  CONCLUIDO: 'Concluído',
+};
 
 export const varianteStatusArquivo: Record<StatusArquivoTcc, BadgeVariant> = {
   PENDENTE: 'warning',
