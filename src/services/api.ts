@@ -1,4 +1,4 @@
-const BASE_URL = 'http://localhost:3001';
+const BASE_URL = import.meta.env.VITE_API_URL;
 
 const TENTATIVAS = 5;
 const ESPERA_ENTRE_TENTATIVAS_MS = 400;
@@ -33,27 +33,4 @@ export function montarQuery(filtro?: Filtro): string {
   Object.entries(filtro).forEach(([chave, valor]) => params.append(chave, String(valor)));
   const query = params.toString();
   return query ? `?${query}` : '';
-}
-
-export interface CrudService<T extends { id: number }, N> {
-  listar: (filtro?: Filtro) => Promise<T[]>;
-  buscarPorId: (id: number) => Promise<T>;
-  criar: (dados: N) => Promise<T>;
-  atualizar: (id: number, dados: Partial<T>) => Promise<T>;
-  excluir: (id: number) => Promise<void>;
-}
-
-export function criarCrudService<T extends { id: number }, N = Omit<T, 'id'>>(
-  recurso: string
-): CrudService<T, N> {
-  return {
-    listar: (filtro) => request<T[]>(`/${recurso}${montarQuery(filtro)}`),
-    buscarPorId: (id) => request<T>(`/${recurso}/${id}`),
-    criar: (dados) => request<T>(`/${recurso}`, { method: 'POST', body: JSON.stringify(dados) }),
-    atualizar: (id, dados) =>
-      request<T>(`/${recurso}/${id}`, { method: 'PATCH', body: JSON.stringify(dados) }),
-    excluir: async (id) => {
-      await request<unknown>(`/${recurso}/${id}`, { method: 'DELETE' });
-    },
-  };
 }

@@ -1,10 +1,18 @@
-import { criarCrudService, request } from './api';
+import { BaseService } from './BaseService';
 import type { MembroBanca, NovoMembroBanca } from '../models/MembroBanca';
 
-export const membroBancaService = {
-  ...criarCrudService<MembroBanca, NovoMembroBanca>('membrosBanca'),
-  listarPorBancaId: (bancaId: number) =>
-    request<MembroBanca[]>(`/membrosBanca?bancaId=${bancaId}`),
-  listarPorProfessorId: (professorId: number) =>
-    request<MembroBanca[]>(`/membrosBanca?professorId=${professorId}`),
-};
+class MembroBancaService extends BaseService<MembroBanca, NovoMembroBanca> {
+  constructor() {
+    super('membrosBanca');
+  }
+
+  listarPorBancaId(bancaId: number): Promise<MembroBanca[]> {
+    return this.listar({ bancaId });
+  }
+
+  listarPorProfessorId(professorId: number): Promise<MembroBanca[]> {
+    return this.listar({ professorId });
+  }
+}
+
+export const membroBancaService = new MembroBancaService();

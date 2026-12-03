@@ -1,14 +1,18 @@
-import { criarCrudService, request } from './api';
+import { BaseService } from './BaseService';
 import type { NovoUsuario, Usuario } from '../models/Usuario';
 
-export const usuarioService = {
-  ...criarCrudService<Usuario, NovoUsuario>('usuarios'),
-  buscarPorEmail: (email: string) =>
-    request<Usuario[]>(`/usuarios?email=${encodeURIComponent(email)}`),
-  autenticar: async (email: string, senha: string): Promise<Usuario | null> => {
-    const encontrados = await request<Usuario[]>(
-      `/usuarios?email=${encodeURIComponent(email)}&senha=${encodeURIComponent(senha)}&ativo=true`
-    );
-    return encontrados[0] ?? null;
-  },
-};
+class UsuarioService extends BaseService<Usuario, NovoUsuario> {
+  constructor() {
+    super('usuarios');
+  }
+
+  buscarPorEmail(email: string): Promise<Usuario[]> {
+    return this.listar({ email });
+  }
+
+  autenticar(email: string, senha: string): Promise<Usuario | null> {
+    return this.buscarPrimeiro({ email, senha, ativo: true });
+  }
+}
+
+export const usuarioService = new UsuarioService();

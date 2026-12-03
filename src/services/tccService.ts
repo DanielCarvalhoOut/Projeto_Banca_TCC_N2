@@ -1,17 +1,26 @@
-import { criarCrudService, request } from './api';
-import type { NovoTcc, Tcc } from '../models/Tcc';
+import { BaseService } from './BaseService';
+import type { NovoTcc, StatusTcc, Tcc } from '../models/Tcc';
 
-const crud = criarCrudService<Tcc, NovoTcc>('tccs');
+class TccService extends BaseService<Tcc, NovoTcc> {
+  constructor() {
+    super('tccs');
+  }
 
-export const tccService = {
-  ...crud,
-  criar: (dados: NovoTcc) =>
-    request<Tcc>('/tccs', {
-      method: 'POST',
-      body: JSON.stringify({ ...dados, status: 'EM_ANDAMENTO', criadoEm: new Date().toISOString() }),
-    }),
-  buscarPorAlunoId: (alunoId: number) => request<Tcc[]>(`/tccs?alunoId=${alunoId}`),
-  listarPorOrientadorId: (orientadorId: number) =>
-    request<Tcc[]>(`/tccs?orientadorId=${orientadorId}`),
-  atualizarStatus: (id: number, status: Tcc['status']) => crud.atualizar(id, { status }),
-};
+  override criar(dados: NovoTcc): Promise<Tcc> {
+    return this.inserir({ ...dados, status: 'EM_ANDAMENTO', criadoEm: new Date().toISOString() });
+  }
+
+  buscarPorAlunoId(alunoId: number): Promise<Tcc[]> {
+    return this.listar({ alunoId });
+  }
+
+  listarPorOrientadorId(orientadorId: number): Promise<Tcc[]> {
+    return this.listar({ orientadorId });
+  }
+
+  atualizarStatus(id: number, status: StatusTcc): Promise<Tcc> {
+    return this.atualizar(id, { status });
+  }
+}
+
+export const tccService = new TccService();

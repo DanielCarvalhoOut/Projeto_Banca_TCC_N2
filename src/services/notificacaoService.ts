@@ -1,11 +1,18 @@
-import { criarCrudService, request } from './api';
+import { BaseService } from './BaseService';
 import type { NovaNotificacao, Notificacao } from '../models/Notificacao';
 
-const crud = criarCrudService<Notificacao, NovaNotificacao>('notificacoes');
+class NotificacaoService extends BaseService<Notificacao, NovaNotificacao> {
+  constructor() {
+    super('notificacoes');
+  }
 
-export const notificacaoService = {
-  ...crud,
-  listarPorUsuarioId: (usuarioId: number) =>
-    request<Notificacao[]>(`/notificacoes?usuarioId=${usuarioId}&_sort=enviadaEm&_order=desc`),
-  marcarComoLida: (id: number) => crud.atualizar(id, { lida: true }),
-};
+  listarPorUsuarioId(usuarioId: number): Promise<Notificacao[]> {
+    return this.listar({ usuarioId, _sort: 'enviadaEm', _order: 'desc' });
+  }
+
+  marcarComoLida(id: number): Promise<Notificacao> {
+    return this.atualizar(id, { lida: true });
+  }
+}
+
+export const notificacaoService = new NotificacaoService();

@@ -1,8 +1,18 @@
-import { criarCrudService, request } from './api';
+import { BaseService } from './BaseService';
 import type { Banca, NovaBanca } from '../models/Banca';
 
-export const bancaService = {
-  ...criarCrudService<Banca, NovaBanca>('bancas'),
-  listarPorTccId: (tccId: number) => request<Banca[]>(`/bancas?tccId=${tccId}`),
-  listarPorSalaId: (salaId: number) => request<Banca[]>(`/bancas?salaId=${salaId}`),
-};
+class BancaService extends BaseService<Banca, NovaBanca> {
+  constructor() {
+    super('bancas');
+  }
+
+  listarPorTccId(tccId: number): Promise<Banca[]> {
+    return this.listar({ tccId });
+  }
+
+  listarPorSalaId(salaId: number): Promise<Banca[]> {
+    return this.listar({ salaId });
+  }
+}
+
+export const bancaService = new BancaService();

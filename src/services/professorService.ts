@@ -1,10 +1,14 @@
-import { criarCrudService, request } from './api';
+import { BaseService } from './BaseService';
 import type { NovoProfessor, Professor } from '../models/Professor';
 
-export const professorService = {
-  ...criarCrudService<Professor, NovoProfessor>('professores'),
-  buscarPorUsuarioId: async (usuarioId: number): Promise<Professor | null> => {
-    const encontrados = await request<Professor[]>(`/professores?usuarioId=${usuarioId}`);
-    return encontrados[0] ?? null;
-  },
-};
+class ProfessorService extends BaseService<Professor, NovoProfessor> {
+  constructor() {
+    super('professores');
+  }
+
+  buscarPorUsuarioId(usuarioId: number): Promise<Professor | null> {
+    return this.buscarPrimeiro({ usuarioId });
+  }
+}
+
+export const professorService = new ProfessorService();

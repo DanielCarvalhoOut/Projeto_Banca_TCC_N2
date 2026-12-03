@@ -1,11 +1,17 @@
-import { criarCrudService, request } from './api';
+import { BaseService } from './BaseService';
 import type {
   DisponibilidadeProfessor,
   NovaDisponibilidade,
 } from '../models/DisponibilidadeProfessor';
 
-export const disponibilidadeService = {
-  ...criarCrudService<DisponibilidadeProfessor, NovaDisponibilidade>('disponibilidades'),
-  listarPorProfessorId: (professorId: number) =>
-    request<DisponibilidadeProfessor[]>(`/disponibilidades?professorId=${professorId}`),
-};
+class DisponibilidadeService extends BaseService<DisponibilidadeProfessor, NovaDisponibilidade> {
+  constructor() {
+    super('disponibilidades');
+  }
+
+  listarPorProfessorId(professorId: number): Promise<DisponibilidadeProfessor[]> {
+    return this.listar({ professorId });
+  }
+}
+
+export const disponibilidadeService = new DisponibilidadeService();

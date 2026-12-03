@@ -1,9 +1,10 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import type { Usuario } from '../models/Usuario';
+import { usuarioService } from '../services/usuarioService';
 
 interface AuthContextType {
   user: Usuario | null;
-  login: (email: string, senha?: string) => Promise<boolean>;
+  login: (email: string, senha: string) => Promise<boolean>;
   logout: () => void;
   setUserDirectly: (user: Usuario) => void;
 }
@@ -44,31 +45,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [user]);
 
-  const login = async (email: string, _senha?: string): Promise<boolean> => {
-    try {
-      const resp = await fetch(`http://localhost:3001/usuarios?email=${encodeURIComponent(email)}`);
-      if (resp.ok) {
-        const data: Usuario[] = await resp.json();
-        if (data.length > 0) {
-          setUser(data[0]);
-          return true;
-        }
-      }
-    } catch {
-      // Modo offline / fallback simulado
-      const mockUsers: Usuario[] = [
-        { id: 1, nome: 'Mariana Oliveira', email: 'mariana@univ.edu.br', perfil: 'ALUNO', ativo: true },
-        { id: 2, nome: 'Prof. Dr. Carlos Lima', email: 'carlos@univ.edu.br', perfil: 'PROFESSOR', ativo: true },
-        { id: 3, nome: 'Profa. Dra. Marta Alves', email: 'marta@univ.edu.br', perfil: 'PROFESSOR', ativo: true },
-        { id: 5, nome: 'Profa. Helena Costa', email: 'helena@univ.edu.br', perfil: 'COORDENADOR', ativo: true },
-      ];
-      const found = mockUsers.find((u) => u.email.toLowerCase() === email.toLowerCase());
-      if (found) {
-        setUser(found);
-        return true;
-      }
-    }
-    return false;
+  const login = async (email: string, senha: string): Promise<boolean> => {
+    const encontrado = await usuarioService.autenticar(email, senha);
+    if (!encontrado) return false;
+    setUser(encontrado);
+    return true;
   };
 
   const logout = () => {

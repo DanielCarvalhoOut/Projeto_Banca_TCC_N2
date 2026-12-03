@@ -1,8 +1,14 @@
-import { criarCrudService, request } from './api';
+import { BaseService } from './BaseService';
 import type { Avaliacao, NovaAvaliacao } from '../models/Avaliacao';
 
-export const avaliacaoService = {
-  ...criarCrudService<Avaliacao, NovaAvaliacao>('avaliacoes'),
-  listarPorMembroBancaId: (membroBancaId: number) =>
-    request<Avaliacao[]>(`/avaliacoes?membroBancaId=${membroBancaId}`),
-};
+class AvaliacaoService extends BaseService<Avaliacao, NovaAvaliacao> {
+  constructor() {
+    super('avaliacoes');
+  }
+
+  listarPorMembroBancaId(membroBancaId: number): Promise<Avaliacao[]> {
+    return this.listar({ membroBancaId });
+  }
+}
+
+export const avaliacaoService = new AvaliacaoService();

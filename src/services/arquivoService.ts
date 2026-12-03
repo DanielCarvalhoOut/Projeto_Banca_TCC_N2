@@ -1,12 +1,18 @@
-import { criarCrudService, request } from './api';
-import type { ArquivoTcc, NovoArquivoTcc } from '../models/ArquivoTcc';
+import { BaseService } from './BaseService';
+import type { ArquivoTcc, NovoArquivoTcc, StatusArquivoTcc } from '../models/ArquivoTcc';
 
-const crud = criarCrudService<ArquivoTcc, NovoArquivoTcc>('arquivos');
+class ArquivoService extends BaseService<ArquivoTcc, NovoArquivoTcc> {
+  constructor() {
+    super('arquivos');
+  }
 
-export const arquivoService = {
-  ...crud,
-  listarPorTccId: (tccId: number) =>
-    request<ArquivoTcc[]>(`/arquivos?tccId=${tccId}&_sort=versao&_order=desc`),
-  atualizarStatus: (id: number, status: ArquivoTcc['status'], observacao?: string) =>
-    crud.atualizar(id, { status, observacao }),
-};
+  listarPorTccId(tccId: number): Promise<ArquivoTcc[]> {
+    return this.listar({ tccId, _sort: 'versao', _order: 'desc' });
+  }
+
+  atualizarStatus(id: number, status: StatusArquivoTcc, observacao?: string): Promise<ArquivoTcc> {
+    return this.atualizar(id, { status, observacao });
+  }
+}
+
+export const arquivoService = new ArquivoService();

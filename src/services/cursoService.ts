@@ -1,4 +1,10 @@
-import { criarCrudService } from './api';
+import { BaseService } from './BaseService';
 import type { Curso, NovoCurso } from '../models/Curso';
 
-export const cursoService = criarCrudService<Curso, NovoCurso>('cursos');
+class CursoService extends BaseService<Curso, NovoCurso> {
+  constructor() {
+    super('cursos');
+  }
+}
+
+export const cursoService = new CursoService();
