@@ -54,7 +54,7 @@ export default function SalaForm({ sala, salas, salvando, aoSalvar, aoCancelar }
             <span className="mono">Prévia</span>
             <span>{bloco}</span>
           </div>
-          <span className={`cartao-previa-titulo ${nomeLimpo ? '' : 'vazio'}`}>{nomeLimpo || 'Nome da sala'}</span>
+          <span className={`cartao-previa-titulo ${nomeLimpo ? '' : 'sem-nome'}`}>{nomeLimpo || 'Nome da sala'}</span>
           <div className="cartao-previa-detalhes">
             <span>{capacidade} lugares</span>
             <span>{possuiProjetor ? 'Com projetor' : 'Sem projetor'}</span>

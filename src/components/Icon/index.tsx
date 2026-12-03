@@ -81,6 +81,8 @@ const icones = {
 
 export type IconName = keyof typeof icones;
 
+const tracoSimples = new Set<IconName>(['check-lg', 'x-lg', 'plus-lg', 'dash-lg', 'arrow-right']);
+
 interface IconProps {
   name: IconName;
   className?: string;
@@ -93,7 +95,7 @@ export default function Icon({ name, className = '', label, tamanho = '1.15em' }
   return (
     <Componente
       size={tamanho}
-      weight="duotone"
+      weight={tracoSimples.has(name) ? 'bold' : 'duotone'}
       className={`icone ${className}`}
       aria-hidden={label ? undefined : true}
       aria-label={label}
