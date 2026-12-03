@@ -1,6 +1,7 @@
 import type { BadgeVariant } from '../components/Badge';
 import type { StatusArquivoTcc, TipoArquivoTcc } from '../models/ArquivoTcc';
 import type { ResultadoBanca, StatusBanca } from '../models/Banca';
+import type { TitulacaoProfessor } from '../models/Professor';
 import type { StatusTcc } from '../models/Tcc';
 
 export function formatarTamanho(bytes: number): string {
@@ -82,4 +83,10 @@ export const varianteStatusTcc: Record<StatusTcc, BadgeVariant> = {
   APROVADO_COM_RESSALVAS: 'aprovado',
   REPROVADO: 'rejeitado',
   CONCLUIDO: 'realizada',
+};
+
+export const rotuloTitulacao: Record<TitulacaoProfessor, string> = {
+  ESPECIALISTA: 'Especialista',
+  MESTRE: 'Mestre',
+  DOUTOR: 'Doutor',
 };
