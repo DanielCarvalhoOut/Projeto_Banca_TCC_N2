@@ -25,7 +25,15 @@ export type IconName =
   | 'clock'
   | 'plus-lg'
   | 'eye'
-  | 'eye-slash';
+  | 'eye-slash'
+  | 'pencil'
+  | 'trash'
+  | 'dash-lg'
+  | 'projector'
+  | 'building'
+  | 'x-lg'
+  | 'mortarboard'
+  | 'globe';
 
 interface IconProps {
   name: IconName;

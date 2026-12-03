@@ -18,6 +18,14 @@ class TccService extends BaseService<Tcc, NovoTcc> {
     return this.listar({ orientadorId });
   }
 
+  listarPorCoorientadorId(coorientadorId: number): Promise<Tcc[]> {
+    return this.listar({ coorientadorId });
+  }
+
+  listarPorPeriodoId(periodoId: number): Promise<Tcc[]> {
+    return this.listar({ periodoId });
+  }
+
   atualizarStatus(id: number, status: StatusTcc): Promise<Tcc> {
     return this.atualizar(id, { status });
   }
