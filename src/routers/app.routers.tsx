@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
 import Login from '../pages/Login';
 import PainelAluno from '../pages/PainelAluno';
+import PainelInicial from '../pages/PainelInicial';
 import CadastroTcc from '../pages/CadastroTcc';
 import EnvioPdf from '../pages/EnvioPdf';
 import AprovacaoPdf from '../pages/AprovacaoPdf';
@@ -20,6 +21,7 @@ import { PERFIS_DA_ROTA, ROTAS } from './permissoes';
 
 const paginas: Array<{ rota: string; elemento: ReactElement }> = [
   { rota: ROTAS.painelAluno, elemento: <PainelAluno /> },
+  { rota: ROTAS.painel, elemento: <PainelInicial /> },
   { rota: ROTAS.meuTcc, elemento: <CadastroTcc /> },
   { rota: ROTAS.envioPdf, elemento: <EnvioPdf /> },
   { rota: ROTAS.solicitarBanca, elemento: <SolicitarBanca /> },

@@ -2913,3 +2913,140 @@ button:hover > .user-avatar {
     break-inside: avoid;
   }
 }
+
+.painel-secao-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.painel-secao-topo h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.painel-vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 32px 20px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.lista-acoes,
+.lista-bancas-painel {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acao-item,
+.proxima-acao {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px 14px 17px;
+  border-left: 3px solid transparent;
+  border-bottom: 1px solid var(--line);
+}
+
+.acao-item:last-child {
+  border-bottom: 0;
+}
+
+.acao-item.urgente,
+.proxima-acao {
+  border-left-color: var(--lima-forte);
+  background-color: var(--lima-suave);
+}
+
+.acao-icone {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background-color: var(--surface-muted);
+  color: var(--destaque);
+}
+
+.acao-item.urgente .acao-icone,
+.proxima-acao .acao-icone {
+  background-color: var(--surface);
+}
+
+.acao-corpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.acao-botoes {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.proxima-acao {
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--lima-forte);
+  border-radius: 4px;
+}
+
+.lista-bancas-painel li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.lista-bancas-painel li:last-child {
+  border-bottom: 0;
+}
+
+.lista-bancas-data {
+  display: flex;
+  flex-direction: column;
+  min-width: 82px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.lista-bancas-data strong {
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.lista-bancas-corpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+@media (max-width: 575.98px) {
+  .acao-item,
+  .proxima-acao {
+    flex-wrap: wrap;
+  }
+
+  .acao-botoes {
+    width: 100%;
+    padding-left: 50px;
+  }
+}

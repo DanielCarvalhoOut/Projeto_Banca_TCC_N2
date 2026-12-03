@@ -3,6 +3,7 @@ import type { PerfilUsuario } from '../models/Usuario';
 export const ROTAS = {
   login: '/login',
   painelAluno: '/painel-aluno',
+  painel: '/painel',
   meuTcc: '/meu-tcc',
   envioPdf: '/envio-pdf',
   solicitarBanca: '/solicitar-banca',
@@ -19,6 +20,7 @@ export const ROTAS = {
 
 export const PERFIS_DA_ROTA: Record<string, PerfilUsuario[]> = {
   [ROTAS.painelAluno]: ['ALUNO'],
+  [ROTAS.painel]: ['PROFESSOR', 'COORDENADOR'],
   [ROTAS.meuTcc]: ['ALUNO'],
   [ROTAS.envioPdf]: ['ALUNO'],
   [ROTAS.solicitarBanca]: ['ALUNO'],
@@ -35,8 +37,8 @@ export const PERFIS_DA_ROTA: Record<string, PerfilUsuario[]> = {
 
 export const ROTA_INICIAL: Record<PerfilUsuario, string> = {
   ALUNO: ROTAS.painelAluno,
-  PROFESSOR: ROTAS.agendaBancas,
-  COORDENADOR: ROTAS.agendaBancas,
+  PROFESSOR: ROTAS.painel,
+  COORDENADOR: ROTAS.painel,
 };
 
 export function podeAcessar(perfil: PerfilUsuario, rota: string): boolean {

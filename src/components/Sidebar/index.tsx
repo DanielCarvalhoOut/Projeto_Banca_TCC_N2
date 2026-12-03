@@ -18,12 +18,14 @@ const menus: Record<PerfilUsuario, ItemMenu[]> = {
     { rota: '/solicitar-banca', rotulo: 'Solicitar banca', icone: 'calendar-plus' },
   ],
   PROFESSOR: [
+    { rota: '/painel', rotulo: 'Início', icone: 'house' },
     { rota: '/agenda-bancas', rotulo: 'Agenda de bancas', icone: 'calendar-week' },
     { rota: '/disponibilidade', rotulo: 'Minha disponibilidade', icone: 'clock' },
     { rota: '/aprovacao-pdf', rotulo: 'Orientandos e PDFs', icone: 'people' },
     { rota: '/avaliacao-banca', rotulo: 'Avaliação da banca', icone: 'clipboard-check' },
   ],
   COORDENADOR: [
+    { rota: '/painel', rotulo: 'Início', icone: 'house' },
     { rota: '/agenda-bancas', rotulo: 'Agenda de bancas', icone: 'calendar-week' },
     { rota: '/salas', rotulo: 'Salas', icone: 'door-open' },
     { rota: '/periodos', rotulo: 'Períodos letivos', icone: 'calendar-range' },

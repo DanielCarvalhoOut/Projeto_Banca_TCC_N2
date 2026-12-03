@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Alert from '../components/Alert';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
@@ -33,6 +33,75 @@ const etapaAtual: Record<StatusTcc, number> = {
   APROVADO_COM_RESSALVAS: 4,
   CONCLUIDO: 5,
 };
+
+interface ProximaAcao {
+  titulo: string;
+  descricao: string;
+  rota?: string;
+  botao?: string;
+}
+
+function definirProximaAcao(tcc: Tcc, pdf: ArquivoTcc | null, periodo: PeriodoLetivo | null): ProximaAcao {
+  const prazo = (data?: string) => (data ? ` até ${formatarData(data)}` : '');
+  switch (tcc.status) {
+    case 'EM_ANDAMENTO':
+      if (!pdf) {
+        return {
+          titulo: 'Envie o PDF de pré-banca',
+          descricao: `O orientador precisa aprovar o PDF${prazo(periodo?.prazoEnvioPreBanca)} para liberar a banca.`,
+          rota: '/envio-pdf',
+          botao: 'Enviar PDF',
+        };
+      }
+      if (pdf.status === 'REJEITADO') {
+        return {
+          titulo: 'Envie uma nova versão do PDF',
+          descricao: 'O orientador rejeitou a última versão. Veja a observação e envie de novo.',
+          rota: '/envio-pdf',
+          botao: 'Enviar nova versão',
+        };
+      }
+      return {
+        titulo: 'Aguarde a análise do orientador',
+        descricao: `A versão v${pdf.versao} está em análise. Você recebe uma notificação quando ele responder.`,
+      };
+    case 'APTO_BANCA':
+      return {
+        titulo: 'Solicite a sua banca',
+        descricao: `Escolha os avaliadores e um horário livre${prazo(periodo?.fimAgendamento)}.`,
+        rota: '/solicitar-banca',
+        botao: 'Solicitar banca',
+      };
+    case 'AGENDADO':
+      return {
+        titulo: 'Prepare-se para a defesa',
+        descricao: 'Sua banca está marcada. Acompanhe as notificações para ver a confirmação e o local.',
+        rota: '/notificacoes',
+        botao: 'Ver notificações',
+      };
+    case 'APROVADO_COM_RESSALVAS':
+      return {
+        titulo: 'Faça as correções e envie a versão final',
+        descricao: `A banca pediu correções. Envie a versão final${prazo(periodo?.prazoEnvioVersaoFinal)}.`,
+        rota: '/envio-pdf',
+        botao: 'Enviar versão final',
+      };
+    case 'APROVADO':
+      return {
+        titulo: 'Envie a versão final',
+        descricao: `Parabéns pela aprovação! Envie a versão final${prazo(periodo?.prazoEnvioVersaoFinal)}.`,
+        rota: '/envio-pdf',
+        botao: 'Enviar versão final',
+      };
+    case 'REPROVADO':
+      return {
+        titulo: 'Converse com seu orientador',
+        descricao: 'O TCC não foi aprovado nesta banca. Combine com o orientador os próximos passos.',
+      };
+    default:
+      return { titulo: 'TCC concluído', descricao: 'Todas as etapas foram finalizadas.' };
+  }
+}
 
 interface Orientacao {
   orientador: string;
@@ -105,6 +174,8 @@ export default function PainelAluno() {
         ? { texto: `PDF rejeitado (v${ultimoPdf.versao})`, classe: 'status-erro', icone: 'x-circle' }
         : { texto: `PDF em análise (v${ultimoPdf.versao})`, classe: 'status-pendente', icone: 'hourglass-split' };
 
+  const proximaAcao = tcc ? definirProximaAcao(tcc, ultimoPdf, periodo) : null;
+
   return (
     <div>
       <PageHeader eyebrow="Área do aluno" title={`Olá, ${primeiroNome}.`} subtitle="Acompanhe o andamento do seu TCC." />
@@ -155,6 +226,24 @@ export default function PainelAluno() {
               })}
             </ol>
           </section>
+
+          {proximaAcao && (
+            <section className="proxima-acao" aria-label="Próxima ação">
+              <span className="acao-icone">
+                <Icon name="arrow-right" />
+              </span>
+              <span className="acao-corpo">
+                <span className="eyebrow">Próxima ação</span>
+                <strong>{proximaAcao.titulo}</strong>
+                <span className="text-secondary small">{proximaAcao.descricao}</span>
+              </span>
+              {proximaAcao.rota && proximaAcao.botao && (
+                <Link to={proximaAcao.rota} className="btn btn-primary btn-sm">
+                  {proximaAcao.botao}
+                </Link>
+              )}
+            </section>
+          )}
 
           <div className="row g-3 mb-4">
             <div className="col-12 col-md-4">
