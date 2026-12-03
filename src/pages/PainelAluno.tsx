@@ -5,6 +5,7 @@ import Badge from '../components/Badge';
 import Button from '../components/Button';
 import Card from '../components/Card';
 import Icon, { type IconName } from '../components/Icon';
+import Ilustracao from '../components/Ilustracao';
 import PageHeader from '../components/PageHeader';
 import { useAuth } from '../context/AuthContext';
 import type { ArquivoTcc } from '../models/ArquivoTcc';
@@ -18,7 +19,7 @@ import { periodoService } from '../services/periodoService';
 import { professorService } from '../services/professorService';
 import { tccService } from '../services/tccService';
 import { usuarioService } from '../services/usuarioService';
-import { formatarData, formatarDataHora, varianteStatusTcc } from '../utils/formatadores';
+import { formatarData, formatarDataHora, rotuloStatusTcc, varianteStatusTcc } from '../utils/formatadores';
 
 const etapas = ['TCC cadastrado', 'PDF pré-banca aprovado', 'Solicitar banca', 'Defesa', 'Versão final'];
 
@@ -122,9 +123,7 @@ export default function PainelAluno() {
       {!tcc ? (
         <Card className="mb-4">
           <div className="vazio">
-            <div className="vazio-icone">
-              <Icon name="journal-text" />
-            </div>
+            <Ilustracao nome="vazio" largura={170} className="mb-3" />
             <h2 className="h5 fw-semibold">Você ainda não cadastrou seu TCC</h2>
             <p className="text-secondary">Cadastre o título, o resumo e escolha seu orientador para começar.</p>
             <Button variant="primary" onClick={() => navigate('/meu-tcc')}>
@@ -137,7 +136,7 @@ export default function PainelAluno() {
           <section className="hero-tcc" aria-label="Meu TCC">
             <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap">
               <span className="eyebrow">Meu TCC</span>
-              <Badge variant={varianteStatusTcc[tcc.status]}>{tcc.status}</Badge>
+              <Badge variant={varianteStatusTcc[tcc.status]}>{rotuloStatusTcc[tcc.status]}</Badge>
             </div>
             <h2 className="hero-tcc-titulo">{tcc.titulo}</h2>
             <p className="hero-tcc-meta mb-0">

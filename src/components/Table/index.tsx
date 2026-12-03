@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import Ilustracao from '../Ilustracao';
 
 export interface Column<T> {
   header: string;
@@ -35,8 +36,9 @@ export default function Table<T extends { id: number | string }>({
         <tbody>
           {data.length === 0 ? (
             <tr>
-              <td colSpan={columns.length + (renderActions ? 1 : 0)} className="text-center text-muted py-3">
-                {mensagemVazia}
+              <td colSpan={columns.length + (renderActions ? 1 : 0)} className="tabela-vazia">
+                <Ilustracao nome="vazio" largura={120} />
+                <span>{mensagemVazia}</span>
               </td>
             </tr>
           ) : (

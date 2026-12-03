@@ -16,7 +16,7 @@ import { periodoService } from '../services/periodoService';
 import { professorService } from '../services/professorService';
 import { tccService } from '../services/tccService';
 import { usuarioService } from '../services/usuarioService';
-import { varianteStatusTcc } from '../utils/formatadores';
+import { rotuloStatusTcc, varianteStatusTcc } from '../utils/formatadores';
 
 interface FormTcc {
   titulo: string;
@@ -190,7 +190,7 @@ export default function CadastroTcc() {
             ? 'Consulte e atualize as informações do seu trabalho.'
             : 'Preencha os dados do trabalho e escolha seu orientador.'
         }
-        actions={tcc && <Badge variant={varianteStatusTcc[tcc.status]}>{tcc.status}</Badge>}
+        actions={tcc && <Badge variant={varianteStatusTcc[tcc.status]}>{rotuloStatusTcc[tcc.status]}</Badge>}
       />
 
       {mensagem && (

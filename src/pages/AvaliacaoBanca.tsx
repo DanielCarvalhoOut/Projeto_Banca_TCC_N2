@@ -33,7 +33,15 @@ import { professorService } from '../services/professorService';
 import { salaService } from '../services/salaService';
 import { tccService } from '../services/tccService';
 import { usuarioService } from '../services/usuarioService';
-import { formatarDataHora, formatarTamanho, varianteResultado, varianteStatusBanca } from '../utils/formatadores';
+import {
+  formatarDataHora,
+  formatarTamanho,
+  rotuloResultado,
+  rotuloStatusBanca,
+  rotuloTipoArquivo,
+  varianteResultado,
+  varianteStatusBanca,
+} from '../utils/formatadores';
 
 interface Criterio {
   chave: 'texto' | 'metodologia' | 'apresentacao' | 'arguicao';
@@ -292,7 +300,7 @@ export default function AvaliacaoBanca() {
               {formatarDataHora(contexto.banca.dataHoraInicio)} ·{' '}
               {contexto.sala ? `${contexto.sala.bloco} – ${contexto.sala.nome}` : 'Remota'} · Papel
               <span className="badge-status badge-cancelada">{contexto.meuMembro?.papel}</span>
-              <Badge variant={varianteStatusBanca[contexto.banca.status]}>{contexto.banca.status}</Badge>
+              <Badge variant={varianteStatusBanca[contexto.banca.status]}>{rotuloStatusBanca[contexto.banca.status]}</Badge>
             </span>
           )
         }
@@ -306,7 +314,7 @@ export default function AvaliacaoBanca() {
                 onChange={(e) => trocarBanca(e.target.value)}
                 options={minhasBancas.map((b) => ({
                   value: b.id,
-                  label: `${formatarDataHora(b.dataHoraInicio)} · ${nomeDoAluno(b.tccId)} (${b.status})`,
+                  label: `${formatarDataHora(b.dataHoraInicio)} · ${nomeDoAluno(b.tccId)} (${rotuloStatusBanca[b.status]})`,
                 }))}
               />
             </div>
@@ -346,7 +354,7 @@ export default function AvaliacaoBanca() {
                   <div>
                     <div className="fw-semibold text-dark small text-break">{contexto.arquivo.nomeOriginal}</div>
                     <div className="text-secondary" style={{ fontSize: '0.75rem' }}>
-                      {contexto.arquivo.tipo} · v{contexto.arquivo.versao} ·{' '}
+                      {rotuloTipoArquivo[contexto.arquivo.tipo]} · v{contexto.arquivo.versao} ·{' '}
                       {formatarTamanho(contexto.arquivo.tamanhoBytes)}
                     </div>
                   </div>
@@ -377,7 +385,7 @@ export default function AvaliacaoBanca() {
                     <span className="eyebrow d-block mb-2" style={{ color: 'var(--lima)' }}>
                       Resultado final
                     </span>
-                    <Badge variant={varianteResultado[contexto.banca.resultado]}>{contexto.banca.resultado}</Badge>
+                    <Badge variant={varianteResultado[contexto.banca.resultado]}>{rotuloResultado[contexto.banca.resultado]}</Badge>
                   </div>
                   <span className="nota-destaque-valor">
                     {contexto.banca.notaFinal?.toFixed(2).replace('.', ',')}
@@ -432,7 +440,7 @@ export default function AvaliacaoBanca() {
                     <div>
                       <div className="fw-medium">Nota atribuída</div>
                       <div className="small" style={{ color: 'var(--verde-texto-suave)' }}>
-                        Resultado se fosse a média: <Badge variant={varianteResultado[previa]}>{previa}</Badge>
+                        Resultado se fosse a média: <Badge variant={varianteResultado[previa]}>{rotuloResultado[previa]}</Badge>
                       </div>
                     </div>
                     <span className="nota-destaque-valor">{notaAtribuida.toFixed(1).replace('.', ',')}</span>

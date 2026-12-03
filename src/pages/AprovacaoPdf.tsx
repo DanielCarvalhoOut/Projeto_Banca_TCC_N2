@@ -19,6 +19,9 @@ import { usuarioService } from '../services/usuarioService';
 import {
   formatarDataHora,
   formatarTamanho,
+  rotuloStatusArquivo,
+  rotuloStatusTcc,
+  rotuloTipoArquivo,
   varianteStatusArquivo,
   varianteStatusTcc,
 } from '../utils/formatadores';
@@ -125,8 +128,8 @@ export default function AprovacaoPdf() {
           usuarioId: selecionada.alunoUsuarioId,
           tipo: 'ENVIO_ARQUIVO',
           mensagem: aprovado
-            ? `Seu orientador aprovou o PDF ${selecionada.tipo} (v${selecionada.versao}).`
-            : `Seu orientador rejeitou o PDF ${selecionada.tipo} (v${selecionada.versao}). Veja a observação.`,
+            ? `Seu orientador aprovou o PDF ${rotuloTipoArquivo[selecionada.tipo]} (v${selecionada.versao}).`
+            : `Seu orientador rejeitou o PDF ${rotuloTipoArquivo[selecionada.tipo]} (v${selecionada.versao}). Veja a observação.`,
           lida: false,
           enviadaEm: new Date().toISOString(),
         });
@@ -160,10 +163,10 @@ export default function AprovacaoPdf() {
       ),
     },
     { header: 'Versão', render: (v) => <span className="fw-semibold">v{v.versao}</span> },
-    { header: 'Tipo', accessor: 'tipo' },
+    { header: 'Tipo', render: (a) => rotuloTipoArquivo[a.tipo] },
     { header: 'Enviado em', render: (v) => formatarDataHora(v.enviadoEm) },
     { header: 'Tamanho', render: (v) => formatarTamanho(v.tamanhoBytes) },
-    { header: 'Status', render: (v) => <Badge variant={varianteStatusArquivo[v.status]}>{v.status}</Badge> },
+    { header: 'Status', render: (v) => <Badge variant={varianteStatusArquivo[v.status]}>{rotuloStatusArquivo[v.status]}</Badge> },
   ];
 
   const visiveis = somentePendentes ? versoes.filter((v) => v.status === 'PENDENTE') : versoes;
@@ -245,9 +248,9 @@ export default function AprovacaoPdf() {
           <>
             <p className="mb-1 fw-semibold">{selecionada.tcc.titulo}</p>
             <p className="small text-secondary mb-3">
-              {selecionada.alunoNome} · v{selecionada.versao} · {selecionada.tipo} ·{' '}
+              {selecionada.alunoNome} · v{selecionada.versao} · {rotuloTipoArquivo[selecionada.tipo]} ·{' '}
               {formatarTamanho(selecionada.tamanhoBytes)} · TCC{' '}
-              <Badge variant={varianteStatusTcc[selecionada.tcc.status]}>{selecionada.tcc.status}</Badge>
+              <Badge variant={varianteStatusTcc[selecionada.tcc.status]}>{rotuloStatusTcc[selecionada.tcc.status]}</Badge>
             </p>
             {selecionada.observacao && (
               <div className="p-2 bg-light border rounded small mb-3">
