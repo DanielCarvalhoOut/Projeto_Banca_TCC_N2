@@ -1601,6 +1601,67 @@ button:hover > .user-avatar {
   color: var(--verde-texto);
 }
 
+.linha-tempo-previa {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.linha-tempo-previa li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 18px;
+  min-width: 0;
+}
+
+.linha-tempo-previa li::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.linha-tempo-previa li.preenchido::before {
+  background: var(--lima);
+}
+
+.linha-tempo-ponto {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: var(--verde);
+}
+
+.linha-tempo-previa li.preenchido .linha-tempo-ponto {
+  border-color: var(--lima);
+  background: var(--lima);
+}
+
+.linha-tempo-rotulo {
+  font-size: 0.68rem;
+  color: #d3e3dc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.linha-tempo-data {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #fff;
+}
+
 .main-content-wrapper {
   background-image:
     radial-gradient(55% 35% at 100% 0%, var(--lima-suave), transparent 70%),
@@ -1618,7 +1679,7 @@ button:hover > .user-avatar {
   background-size: 240px 240px;
 }
 
-.card {
+.card:not(.crud-formulario) {
   position: relative;
 }
 
@@ -2350,7 +2411,8 @@ button:hover > .user-avatar {
 
 @media (max-width: 991.98px) {
   .crud-formulario {
-    position: static;
+    position: relative;
+    top: 0;
   }
 
   .sidebar {

@@ -37,6 +37,7 @@ import {
   varianteResultado,
   varianteStatusBanca,
 } from '../utils/formatadores';
+import { encontrarVigente } from '../utils/periodos';
 
 interface MembroComNome extends MembroBanca {
   nome: string;
@@ -108,7 +109,7 @@ export default function AgendaBancas() {
 
       setBancas(listaBancas);
       setSalas(listaSalas);
-      setPeriodo(periodos[periodos.length - 1] ?? null);
+      setPeriodo(encontrarVigente(periodos) ?? periodos[periodos.length - 1] ?? null);
 
       setLinhas(
         listaBancas.map((b) => {
