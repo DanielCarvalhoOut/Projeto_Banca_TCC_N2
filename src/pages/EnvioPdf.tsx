@@ -1,15 +1,17 @@
-import { useEffect, useRef, useState, type ChangeEvent, type DragEvent, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import Alert from '../components/Alert';
 import Badge from '../components/Badge';
+import BotaoIcone from '../components/BotaoIcone';
 import Button from '../components/Button';
 import Card from '../components/Card';
+import Carregando from '../components/Carregando';
 import Icon from '../components/Icon';
-import Ilustracao from '../components/Ilustracao';
 import PageHeader from '../components/PageHeader';
 import Select from '../components/Select';
 import Table, { type Column } from '../components/Table';
 import TextArea from '../components/TextArea';
+import ZonaUpload from '../components/ZonaUpload';
 import { useAuth } from '../context/AuthContext';
 import type { ArquivoTcc, TipoArquivoTcc } from '../models/ArquivoTcc';
 import type { Tcc } from '../models/Tcc';
@@ -51,7 +53,6 @@ async function calcularHash(arquivo: File): Promise<string> {
 
 export default function EnvioPdf() {
   const { user } = useAuth();
-  const inputRef = useRef<HTMLInputElement>(null);
 
   const [tcc, setTcc] = useState<Tcc | null>(null);
   const [arquivos, setArquivos] = useState<ArquivoTcc[]>([]);
@@ -61,7 +62,6 @@ export default function EnvioPdf() {
   const [erroArquivo, setErroArquivo] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [enviando, setEnviando] = useState(false);
-  const [arrastando, setArrastando] = useState(false);
   const [mensagem, setMensagem] = useState<{ tipo: 'success' | 'danger'; texto: string } | null>(null);
 
   const carregarArquivos = async (tccId: number) => {
@@ -96,17 +96,6 @@ export default function EnvioPdf() {
     const erro = validarArquivo(selecionado);
     setErroArquivo(erro);
     setArquivo(erro ? null : selecionado);
-  };
-
-  const aoEscolher = (e: ChangeEvent<HTMLInputElement>) => {
-    selecionar(e.target.files?.[0]);
-    e.target.value = '';
-  };
-
-  const aoSoltar = (e: DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setArrastando(false);
-    selecionar(e.dataTransfer.files[0]);
   };
 
   const enviar = async (e: FormEvent) => {
@@ -158,7 +147,15 @@ export default function EnvioPdf() {
     { header: 'Tipo', render: (a) => <span className="text-nowrap">{rotuloTipoArquivo[a.tipo]}</span> },
     {
       header: 'Enviado em',
-      render: (a) => <span className="text-nowrap">{formatarDataHora(a.enviadoEm)}</span>,
+      render: (a) => {
+        const [data, hora] = formatarDataHora(a.enviadoEm).split(', ');
+        return (
+          <span className="d-flex flex-column text-nowrap">
+            <span>{data}</span>
+            <span className="small text-secondary">{hora}</span>
+          </span>
+        );
+      },
     },
     { header: 'Tamanho', render: (a) => <span className="text-nowrap">{formatarTamanho(a.tamanhoBytes)}</span> },
     {
@@ -173,13 +170,7 @@ export default function EnvioPdf() {
   ];
 
   if (carregando) {
-    return (
-      <div className="d-flex justify-content-center py-5">
-        <div className="spinner-border text-primary" role="status">
-          <span className="visually-hidden">Carregando...</span>
-        </div>
-      </div>
-    );
+    return <Carregando />;
   }
 
   if (!tcc) {
@@ -217,32 +208,12 @@ export default function EnvioPdf() {
                 options={opcoesTipo}
               />
 
-              <input
-                type="file"
-                ref={inputRef}
-                accept="application/pdf"
-                className="d-none"
-                onChange={aoEscolher}
+              <ZonaUpload
+                titulo="Arraste o PDF aqui"
+                dica="ou clique para selecionar · somente .pdf · máx. 20 MB"
+                erro={erroArquivo}
+                aoSelecionar={selecionar}
               />
-
-              <div
-                className={`upload-dropzone mb-1 ${erroArquivo ? 'com-erro' : ''} ${arrastando ? 'arrastando' : ''}`}
-                role="button"
-                tabIndex={0}
-                onClick={() => inputRef.current?.click()}
-                onKeyDown={(e) => e.key === 'Enter' && inputRef.current?.click()}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setArrastando(true);
-                }}
-                onDragLeave={() => setArrastando(false)}
-                onDrop={aoSoltar}
-              >
-                <Ilustracao nome="envio" largura={150} className="upload-dropzone-ilustracao" />
-                <div className="fw-semibold text-dark mb-1">Arraste o PDF aqui</div>
-                <div className="text-secondary small">ou clique para selecionar · somente .pdf · máx. 20 MB</div>
-              </div>
-              {erroArquivo && <div className="text-danger small mb-3">{erroArquivo}</div>}
 
               {arquivo && (
                 <div className="arquivo-chip my-3">
@@ -253,12 +224,7 @@ export default function EnvioPdf() {
                     <div className="fw-medium text-dark text-break">{arquivo.name}</div>
                     <div className="text-secondary">{formatarTamanho(arquivo.size)}</div>
                   </div>
-                  <button
-                    type="button"
-                    className="btn-close"
-                    aria-label="Remover arquivo"
-                    onClick={() => setArquivo(null)}
-                  />
+                  <BotaoIcone icone="x-lg" rotulo="Remover arquivo" onClick={() => setArquivo(null)} />
                 </div>
               )}
 

@@ -2,11 +2,14 @@ import { useCallback, useEffect, useState } from 'react';
 import Alert from '../components/Alert';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
+import CampoBusca from '../components/CampoBusca';
+import Card from '../components/Card';
+import Carregando from '../components/Carregando';
 import CartaoResumo from '../components/CartaoResumo';
 import Icon, { type IconName } from '../components/Icon';
 import Input from '../components/Input';
-import PageHeader from '../components/PageHeader';
 import Modal from '../components/Modal';
+import PageHeader from '../components/PageHeader';
 import Select from '../components/Select';
 import Table, { type Column } from '../components/Table';
 import { useAuth } from '../context/AuthContext';
@@ -380,33 +383,25 @@ export default function AgendaBancas() {
 
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <span className="eyebrow">{filtradas.length} banca(s)</span>
-        <div className="d-flex flex-wrap align-items-center gap-2">
-          <div className="input-group input-group-sm" style={{ width: '240px' }}>
-            <span className="input-group-text bg-white border-end-0">
-              <Icon name="search" />
-            </span>
-            <input
-              type="text"
-              className="form-control border-start-0"
-              placeholder="Buscar aluno ou título"
-              value={busca}
-              onChange={(e) => setBusca(e.target.value)}
-            />
-          </div>
-          <select
-            className="form-select form-select-sm"
-            style={{ width: '170px' }}
+        <div className="barra-filtros">
+          <CampoBusca
+            id="busca-banca"
+            rotulo="Buscar aluno ou título"
+            valor={busca}
+            aoMudar={setBusca}
+            placeholder="Buscar aluno ou título"
+          />
+          <Select
+            label="Filtrar por status"
+            id="filtro-status"
+            options={opcoesFiltro}
             value={filtroStatus}
             onChange={(e) => setFiltroStatus(e.target.value as FiltroStatus)}
-            aria-label="Filtrar por status"
-          >
-            {opcoesFiltro.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-          <Button variant="outline-secondary" size="sm" onClick={exportarCsv} disabled={linhas.length === 0}>
+            opcaoVazia={false}
+            rotuloOculto
+            compacto
+          />
+          <Button variant="outline-secondary" onClick={exportarCsv} disabled={linhas.length === 0}>
             <Icon name="download" className="me-1" />
             Exportar CSV
           </Button>
@@ -419,13 +414,9 @@ export default function AgendaBancas() {
         </Alert>
       )}
 
-      <div className="card">
+      <Card semCorpo>
         {carregando ? (
-          <div className="d-flex justify-content-center py-5">
-            <div className="spinner-border text-primary" role="status">
-              <span className="visually-hidden">Carregando...</span>
-            </div>
-          </div>
+          <Carregando />
         ) : (
           <Table
             columns={colunas}
@@ -434,7 +425,7 @@ export default function AgendaBancas() {
             rowClassName={(l) => (l.conflito ? 'table-danger' : '')}
           />
         )}
-      </div>
+      </Card>
 
       <Modal
         show={reagendando !== null}

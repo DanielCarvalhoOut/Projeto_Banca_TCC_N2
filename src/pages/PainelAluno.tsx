@@ -5,6 +5,7 @@ import Badge from '../components/Badge';
 import Button from '../components/Button';
 import Card from '../components/Card';
 import Icon, { type IconName } from '../components/Icon';
+import Carregando from '../components/Carregando';
 import Ilustracao from '../components/Ilustracao';
 import PageHeader from '../components/PageHeader';
 import { useAuth } from '../context/AuthContext';
@@ -96,13 +97,7 @@ export default function PainelAluno() {
   const primeiroNome = user?.nome.split(' ')[0] ?? '';
 
   if (carregando) {
-    return (
-      <div className="d-flex justify-content-center py-5">
-        <div className="spinner-border text-primary" role="status">
-          <span className="visually-hidden">Carregando...</span>
-        </div>
-      </div>
-    );
+    return <Carregando />;
   }
 
   const indiceAtual = tcc ? etapaAtual[tcc.status] : 0;

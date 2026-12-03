@@ -1,5 +1,6 @@
 import Badge from '../../../components/Badge';
 import BotaoIcone from '../../../components/BotaoIcone';
+import Carregando from '../../../components/Carregando';
 import Table, { type Column } from '../../../components/Table';
 import type { PeriodoLetivo } from '../../../models/PeriodoLetivo';
 import { formatarData } from '../../../utils/formatadores';
@@ -66,11 +67,7 @@ export default function PeriodoTable({
         </span>
       </div>
       {carregando ? (
-        <div className="d-flex justify-content-center py-5">
-          <div className="spinner-border text-primary" role="status">
-            <span className="visually-hidden">Carregando...</span>
-          </div>
-        </div>
+        <Carregando />
       ) : (
         <Table
           columns={colunas}

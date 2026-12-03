@@ -3,6 +3,7 @@ import Alert from '../components/Alert';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
 import Card from '../components/Card';
+import Carregando from '../components/Carregando';
 import Modal from '../components/Modal';
 import PageHeader from '../components/PageHeader';
 import Table, { type Column } from '../components/Table';
@@ -212,11 +213,7 @@ export default function AprovacaoPdf() {
 
       <Card>
         {carregando ? (
-          <div className="d-flex justify-content-center py-5">
-            <div className="spinner-border text-primary" role="status">
-              <span className="visually-hidden">Carregando...</span>
-            </div>
-          </div>
+          <Carregando />
         ) : (
           <Table
             columns={colunas}
