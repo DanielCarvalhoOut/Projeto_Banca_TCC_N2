@@ -90,3 +90,19 @@ export const rotuloTitulacao: Record<TitulacaoProfessor, string> = {
   MESTRE: 'Mestrado',
   DOUTOR: 'Doutorado',
 };
+
+export function rotuloDiaSemana(iso: string): string {
+  return new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString('pt-BR', {
+    weekday: 'short',
+    day: '2-digit',
+    month: '2-digit',
+  });
+}
+
+export function formatarDuracao(inicioIso: string, fimIso: string): string {
+  const minutos = Math.round((new Date(fimIso).getTime() - new Date(inicioIso).getTime()) / 60000);
+  const horas = Math.floor(minutos / 60);
+  const resto = minutos % 60;
+  if (horas === 0) return `${resto} min`;
+  return resto === 0 ? `${horas} h` : `${horas} h ${resto} min`;
+}

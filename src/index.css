@@ -1658,6 +1658,47 @@ button:hover > .user-avatar {
   color: #fff;
 }
 
+.barra-dia {
+  margin-top: 4px;
+}
+
+.barra-dia-trilho {
+  position: relative;
+  height: 14px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.barra-dia-faixa {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.barra-dia-faixa.atual {
+  background: var(--lima);
+}
+
+.barra-dia-faixa.conflito {
+  background: var(--erro);
+}
+
+.barra-dia-escala {
+  position: relative;
+  height: 16px;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: #d3e3dc;
+}
+
+.barra-dia-escala span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
 .main-content-wrapper {
   background-image:
     radial-gradient(55% 35% at 100% 0%, var(--lima-suave), transparent 70%),
