@@ -1,50 +1,100 @@
-export type IconName =
-  | 'house'
-  | 'journal-text'
-  | 'cloud-arrow-up'
-  | 'calendar-plus'
-  | 'calendar-week'
-  | 'people'
-  | 'clipboard-check'
-  | 'door-open'
-  | 'calendar-range'
-  | 'person-badge'
-  | 'bell'
-  | 'search'
-  | 'exclamation-triangle'
-  | 'file-earmark-pdf'
-  | 'shield-check'
-  | 'check-circle'
-  | 'x-circle'
-  | 'hourglass-split'
-  | 'check-lg'
-  | 'arrow-right'
-  | 'box-arrow-right'
-  | 'download'
-  | 'info-circle'
-  | 'clock'
-  | 'plus-lg'
-  | 'eye'
-  | 'eye-slash'
-  | 'pencil'
-  | 'trash'
-  | 'dash-lg'
-  | 'projector'
-  | 'building'
-  | 'x-lg'
-  | 'mortarboard'
-  | 'globe';
+import {
+  ArrowRight,
+  Bell,
+  Buildings,
+  CalendarBlank,
+  CalendarDots,
+  CalendarPlus,
+  Check,
+  CheckCircle,
+  ClipboardText,
+  Clock,
+  CloudArrowUp,
+  DoorOpen,
+  DownloadSimple,
+  Eye,
+  EyeSlash,
+  FilePdf,
+  Globe,
+  GraduationCap,
+  Hourglass,
+  House,
+  IdentificationBadge,
+  Info,
+  MagnifyingGlass,
+  Minus,
+  Moon,
+  Notebook,
+  PencilSimple,
+  Plus,
+  ProjectorScreen,
+  ShieldCheck,
+  SignOut,
+  Sun,
+  Trash,
+  UsersThree,
+  Warning,
+  X,
+  XCircle,
+  type Icon as PhosphorIcon,
+} from '@phosphor-icons/react';
+
+const icones = {
+  house: House,
+  'journal-text': Notebook,
+  'cloud-arrow-up': CloudArrowUp,
+  'calendar-plus': CalendarPlus,
+  'calendar-week': CalendarDots,
+  people: UsersThree,
+  'clipboard-check': ClipboardText,
+  'door-open': DoorOpen,
+  'calendar-range': CalendarBlank,
+  'person-badge': IdentificationBadge,
+  bell: Bell,
+  search: MagnifyingGlass,
+  'exclamation-triangle': Warning,
+  'file-earmark-pdf': FilePdf,
+  'shield-check': ShieldCheck,
+  'check-circle': CheckCircle,
+  'x-circle': XCircle,
+  'hourglass-split': Hourglass,
+  'check-lg': Check,
+  'arrow-right': ArrowRight,
+  'box-arrow-right': SignOut,
+  download: DownloadSimple,
+  'info-circle': Info,
+  clock: Clock,
+  'plus-lg': Plus,
+  eye: Eye,
+  'eye-slash': EyeSlash,
+  pencil: PencilSimple,
+  trash: Trash,
+  'dash-lg': Minus,
+  projector: ProjectorScreen,
+  building: Buildings,
+  'x-lg': X,
+  mortarboard: GraduationCap,
+  globe: Globe,
+  sun: Sun,
+  moon: Moon,
+} satisfies Record<string, PhosphorIcon>;
+
+export type IconName = keyof typeof icones;
 
 interface IconProps {
   name: IconName;
   className?: string;
   label?: string;
+  tamanho?: number | string;
 }
 
-export default function Icon({ name, className = '', label }: IconProps) {
+export default function Icon({ name, className = '', label, tamanho = '1.15em' }: IconProps) {
+  const Componente = icones[name];
   return (
-    <i
-      className={`bi bi-${name} ${className}`}
+    <Componente
+      size={tamanho}
+      weight="duotone"
+      className={`icone ${className}`}
       aria-hidden={label ? undefined : true}
       aria-label={label}
       role={label ? 'img' : undefined}
