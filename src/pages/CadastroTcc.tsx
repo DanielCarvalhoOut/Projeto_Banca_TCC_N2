@@ -4,6 +4,7 @@ import Alert from '../components/Alert';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
 import Card from '../components/Card';
+import Carregando from '../components/Carregando';
 import Input from '../components/Input';
 import PageHeader from '../components/PageHeader';
 import Select, { type SelectOption } from '../components/Select';
@@ -165,13 +166,7 @@ export default function CadastroTcc() {
   };
 
   if (carregando) {
-    return (
-      <div className="d-flex justify-content-center py-5">
-        <div className="spinner-border text-primary" role="status">
-          <span className="visually-hidden">Carregando...</span>
-        </div>
-      </div>
-    );
+    return <Carregando />;
   }
 
   if (!aluno) {

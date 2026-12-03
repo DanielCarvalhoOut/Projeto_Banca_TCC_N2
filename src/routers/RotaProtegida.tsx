@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
+import Carregando from '../components/Carregando';
 import { useAuth } from '../context/AuthContext';
 import type { PerfilUsuario } from '../models/Usuario';
 import { ROTA_INICIAL, ROTAS } from './permissoes';
@@ -24,13 +25,7 @@ export default function RotaProtegida({ perfis, children }: RotaProtegidaProps) 
   }, [user, temChave, logout]);
 
   if (validando) {
-    return (
-      <div className="d-flex justify-content-center align-items-center py-5">
-        <div className="spinner-border text-primary" role="status">
-          <span className="visually-hidden">Verificando acesso...</span>
-        </div>
-      </div>
-    );
+    return <Carregando texto="Verificando acesso..." />;
   }
 
   if (!user || !temChave) {

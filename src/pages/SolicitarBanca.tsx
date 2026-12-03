@@ -1,10 +1,15 @@
 import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import Alert from '../components/Alert';
+import Badge from '../components/Badge';
+import BotaoHorario from '../components/BotaoHorario';
 import Button from '../components/Button';
+import Card from '../components/Card';
+import Carregando from '../components/Carregando';
+import GrupoBotoes from '../components/GrupoBotoes';
 import Icon from '../components/Icon';
-import PageHeader from '../components/PageHeader';
 import Input from '../components/Input';
+import PageHeader from '../components/PageHeader';
 import Select, { type SelectOption } from '../components/Select';
 import { useAuth } from '../context/AuthContext';
 import type { ArquivoTcc } from '../models/ArquivoTcc';
@@ -318,13 +323,7 @@ export default function SolicitarBanca() {
   };
 
   if (carregando) {
-    return (
-      <div className="d-flex justify-content-center py-5">
-        <div className="spinner-border text-primary" role="status">
-          <span className="visually-hidden">Carregando...</span>
-        </div>
-      </div>
-    );
+    return <Carregando />;
   }
 
   const opcoesAvaliadores: SelectOption[] = professores
@@ -332,6 +331,7 @@ export default function SolicitarBanca() {
     .map((p) => ({ value: p.id, label: p.nome }));
 
   const salaEscolhida = salas.find((s) => s.id === Number(form.salaId));
+  const rotuloModalidade = modalidades.find((m) => m.valor === modalidade)?.rotulo ?? modalidade;
   const fimPrevisto = dataHoraInicio
     ? new Date(new Date(dataHoraInicio).getTime() + Number(form.duracao) * 60000).toLocaleTimeString('pt-BR', {
         hour: '2-digit',
@@ -373,11 +373,11 @@ export default function SolicitarBanca() {
         <form onSubmit={enviar} noValidate>
           <div className="row g-4">
             <div className="col-12 col-lg-7">
-              <div className="card shadow-sm border-0 rounded-3 p-4 mb-4">
+              <Card className="mb-4">
                 <span className="eyebrow mb-3 d-block">01 / Membros da banca</span>
 
                 <div className="d-flex align-items-center gap-2 py-2 mb-3 border-bottom">
-                  <span className="badge-status badge-solicitada">PRESIDENTE</span>
+                  <Badge variant="solicitada">Presidente</Badge>
                   <span className="fw-medium">{orientador?.nome ?? '—'} (orientador)</span>
                 </div>
 
@@ -437,14 +437,12 @@ export default function SolicitarBanca() {
                         {horarios.map((iso) => {
                           const selecionado = iso === dataHoraInicio;
                           return (
-                            <button
+                            <BotaoHorario
                               key={iso}
-                              type="button"
-                              className={`time-slot-btn ${selecionado ? 'time-slot-selected' : 'time-slot-available'}`}
+                              horario={iso.slice(11, 16)}
+                              selecionado={selecionado}
                               onClick={() => escolherHorario(iso)}
-                            >
-                              {iso.slice(11, 16)}
-                            </button>
+                            />
                           );
                         })}
                       </div>
@@ -476,27 +474,22 @@ export default function SolicitarBanca() {
                     />
                   </div>
                 </div>
-              </div>
+              </Card>
             </div>
 
             <div className="col-12 col-lg-5">
-              <div className="card shadow-sm border-0 rounded-3 p-4">
+              <Card>
                 <span className="eyebrow mb-3 d-block">03 / Local e modalidade</span>
 
-                <div className="btn-group w-100 mb-3" role="group">
-                  {modalidades.map((m) => (
-                    <Button
-                      key={m.valor}
-                      variant={modalidade === m.valor ? 'primary' : 'outline-primary'}
-                      onClick={() => {
-                        setModalidade(m.valor);
-                        setErros((atual) => ({ ...atual, salaId: undefined, linkRemoto: undefined }));
-                      }}
-                    >
-                      {m.rotulo}
-                    </Button>
-                  ))}
-                </div>
+                <GrupoBotoes
+                  rotulo="Modalidade da banca"
+                  opcoes={modalidades}
+                  valor={modalidade}
+                  aoMudar={(valor) => {
+                    setModalidade(valor);
+                    setErros((atual) => ({ ...atual, salaId: undefined, linkRemoto: undefined }));
+                  }}
+                />
 
                 {usaSala && (
                   <>
@@ -540,6 +533,7 @@ export default function SolicitarBanca() {
                   value={form.duracao}
                   onChange={alterar}
                   options={opcoesDuracao}
+                  opcaoVazia={false}
                 />
 
                 <div className="resumo-box mb-4">
@@ -553,7 +547,7 @@ export default function SolicitarBanca() {
                         ? `${salaEscolhida.bloco} – ${salaEscolhida.nome}`
                         : 'Sala a definir'
                       : 'Sem sala'}{' '}
-                    · {modalidade}
+                    · {rotuloModalidade}
                   </div>
                   <div className="small text-secondary">
                     3 membros titulares · {form.suplente ? '1 suplente' : 'sem suplente'}
@@ -566,7 +560,7 @@ export default function SolicitarBanca() {
                 <div className="text-center text-muted small mt-2">
                   Os membros receberão um convite por notificação.
                 </div>
-              </div>
+              </Card>
             </div>
           </div>
         </form>

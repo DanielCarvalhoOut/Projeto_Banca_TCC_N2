@@ -1436,6 +1436,23 @@ button:hover > .user-avatar {
   border-color: var(--line);
 }
 
+.barra-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.barra-filtros .form-select,
+.barra-filtros .btn {
+  height: 44px;
+  font-size: 0.9rem;
+}
+
+.barra-filtros .form-select {
+  min-width: 170px;
+}
+
 .interruptor {
   display: flex;
   align-items: center;
