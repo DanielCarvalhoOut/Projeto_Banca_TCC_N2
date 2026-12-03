@@ -1,8 +1,8 @@
 import { Link, useLocation } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import type { PerfilUsuario } from '../models/Usuario';
-import Icon, { type IconName } from './Icon';
-import Logo from './Logo';
+import { useAuth } from '../../context/AuthContext';
+import type { PerfilUsuario } from '../../models/Usuario';
+import Icon, { type IconName } from '../Icon';
+import Logo from '../Logo';
 
 interface ItemMenu {
   rota: string;
