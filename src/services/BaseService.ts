@@ -27,6 +27,10 @@ export abstract class BaseService<T extends { id: number }, N = Omit<T, 'id'>> {
     });
   }
 
+  substituir(id: number, dados: T): Promise<T> {
+    return request<T>(`/${this.recurso}/${id}`, { method: 'PUT', body: JSON.stringify(dados) });
+  }
+
   async excluir(id: number): Promise<void> {
     await request<unknown>(`/${this.recurso}/${id}`, { method: 'DELETE' });
   }

@@ -219,7 +219,7 @@ export default function AgendaBancas() {
       return;
     }
     const dataHoraInicio = `${novaData}T${novaHora}:00`;
-    const salaId = usaSala ? Number(novaSala) : null;
+    const salaId = usaSala ? Number(novaSala) : undefined;
     const conflito = encontrarConflitoDeSala(
       { id: linha.banca.id, salaId, dataHoraInicio, duracaoMinutos: linha.banca.duracaoMinutos },
       bancas

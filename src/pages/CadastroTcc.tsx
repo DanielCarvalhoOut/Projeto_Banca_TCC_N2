@@ -142,14 +142,14 @@ export default function CadastroTcc() {
       resumo: form.resumo.trim(),
       palavrasChave: form.palavrasChave.trim(),
       orientadorId: Number(form.orientadorId),
-      coorientadorId: form.coorientadorId ? Number(form.coorientadorId) : null,
+      coorientadorId: form.coorientadorId ? Number(form.coorientadorId) : undefined,
       periodoId: Number(form.periodoId),
     };
 
     setSalvando(true);
     try {
       if (tcc) {
-        const atualizado = await tccService.atualizar(tcc.id, dados);
+        const atualizado = await tccService.substituir(tcc.id, { ...tcc, ...dados });
         setTcc(atualizado);
         setMensagem({ tipo: 'success', texto: 'Dados do TCC atualizados com sucesso.' });
       } else {

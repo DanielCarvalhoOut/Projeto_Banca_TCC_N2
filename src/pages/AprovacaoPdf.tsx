@@ -123,7 +123,6 @@ export default function AprovacaoPdf() {
       if (selecionada.alunoUsuarioId) {
         await notificacaoService.criar({
           usuarioId: selecionada.alunoUsuarioId,
-          bancaId: null,
           tipo: 'ENVIO_ARQUIVO',
           mensagem: aprovado
             ? `Seu orientador aprovou o PDF ${selecionada.tipo} (v${selecionada.versao}).`
