@@ -112,6 +112,42 @@ h6,
   font-variant-numeric: tabular-nums;
 }
 
+.icone {
+  flex: none;
+  vertical-align: -0.18em;
+  --icone-duo: var(--lima);
+  --icone-duo-opacidade: 0.6;
+}
+
+.icone [opacity] {
+  fill: var(--icone-duo);
+  opacity: var(--icone-duo-opacidade);
+}
+
+.btn .icone,
+.alert .icone,
+.badge .icone,
+.botao-icone-excluir .icone,
+.text-danger .icone,
+.status-erro .icone {
+  --icone-duo: currentColor;
+  --icone-duo-opacidade: 0.22;
+}
+
+.sidebar-link.active .icone,
+.logo-icone .icone,
+.chip.selecionado .icone,
+.botao-pilula-seta .icone {
+  --icone-duo: var(--verde);
+  --icone-duo-opacidade: 0.28;
+}
+
+.sidebar-link .icone,
+.cartao-resumo-icone .icone,
+.login-campo-ok .icone {
+  --icone-duo-opacidade: 0.4;
+}
+
 .app-layout {
   display: flex;
   min-height: 100vh;
@@ -173,9 +209,9 @@ h6,
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.sidebar-link .bi {
+.sidebar-link .icone {
   display: inline-block;
-  font-size: 1.05rem;
+  font-size: 1.2rem;
   transition: transform 0.25s ease;
 }
 
@@ -184,7 +220,7 @@ h6,
   color: #fff;
 }
 
-.sidebar-link:hover .bi {
+.sidebar-link:hover .icone {
   transform: scale(1.15) rotate(-6deg);
 }
 
@@ -301,7 +337,7 @@ h6,
   outline-offset: 2px;
 }
 
-.sino:hover .bi {
+.sino:hover .icone {
   display: inline-block;
   transform-origin: 50% 10%;
   animation: balanco 0.7s ease;
@@ -1974,7 +2010,7 @@ button:hover > .user-avatar {
   .subir,
   .surgir,
   .particula-ponto,
-  .sino:hover .bi {
+  .sino:hover .icone {
     animation: none;
   }
 
@@ -1995,7 +2031,7 @@ button:hover > .user-avatar {
   .login-passo::before,
   .login-passo-seta,
   .logo-icone,
-  .sidebar-link .bi,
+  .sidebar-link .icone,
   .icon-button,
   .btn {
     transition: none;
@@ -2008,7 +2044,7 @@ button:hover > .user-avatar {
   .icon-button:hover,
   .btn-primary:hover:not(:disabled),
   .logo:hover .logo-icone,
-  .sidebar-link:hover .bi {
+  .sidebar-link:hover .icone {
     transform: none;
   }
 }
