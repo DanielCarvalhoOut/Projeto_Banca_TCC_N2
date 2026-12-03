@@ -5,7 +5,6 @@ Sistema web para agendar bancas de TCC e enviar o PDF do trabalho. O aluno cadas
 ## Integrantes
 
 - Daniel Carvalho Coutinho
-- Gabriel Vicentte dos Santos Ferreira
 
 ## Tecnologias
 
