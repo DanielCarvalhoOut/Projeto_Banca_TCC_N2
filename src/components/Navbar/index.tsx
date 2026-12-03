@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { usePeriodoVigente } from '../../context/PeriodoVigenteContext';
 import type { PerfilUsuario } from '../../models/Usuario';
-import { periodoService } from '../../services/periodoService';
-import { encontrarVigente } from '../../utils/periodos';
 import BotaoTema from '../BotaoTema';
 import Icon from '../Icon';
 import PainelNotificacoes from '../PainelNotificacoes';
@@ -19,20 +18,7 @@ export default function Navbar() {
   const navigate = useNavigate();
   const [aberto, setAberto] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-  const [periodoAtual, setPeriodoAtual] = useState('—');
-
-  useEffect(() => {
-    let ativo = true;
-    periodoService
-      .listar()
-      .then((periodos) => {
-        if (ativo) setPeriodoAtual(encontrarVigente(periodos)?.descricao ?? '—');
-      })
-      .catch(() => undefined);
-    return () => {
-      ativo = false;
-    };
-  }, []);
+  const periodoAtual = usePeriodoVigente()?.descricao ?? '—';
 
   useEffect(() => {
     if (!aberto) return;
