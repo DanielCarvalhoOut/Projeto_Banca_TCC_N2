@@ -17,6 +17,8 @@ import type { ArquivoTcc, TipoArquivoTcc } from '../models/ArquivoTcc';
 import type { Tcc } from '../models/Tcc';
 import { alunoService } from '../services/alunoService';
 import { arquivoService } from '../services/arquivoService';
+import { notificacaoService } from '../services/notificacaoService';
+import { professorService } from '../services/professorService';
 import { tccService } from '../services/tccService';
 import {
   formatarDataHora,
@@ -132,6 +134,18 @@ export default function EnvioPdf() {
         observacao: observacao.trim(),
       });
       await carregarArquivos(tcc.id);
+      await professorService
+        .buscarPorId(tcc.orientadorId)
+        .then((orientador) =>
+          notificacaoService.criar({
+            usuarioId: orientador.usuarioId,
+            tipo: 'ENVIO_ARQUIVO',
+            mensagem: `${user.nome} enviou o PDF ${rotuloTipoArquivo[tipo]} (v${versao}) de "${tcc.titulo}" para sua análise.`,
+            lida: false,
+            enviadaEm: new Date().toISOString(),
+          })
+        )
+        .catch(() => undefined);
       setMensagem({ tipo: 'success', texto: `Versão v${versao} enviada para análise do orientador.` });
       setArquivo(null);
       setObservacao('');

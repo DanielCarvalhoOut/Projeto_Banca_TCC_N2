@@ -1,6 +1,7 @@
 import type { BadgeVariant } from '../components/Badge';
 import type { StatusArquivoTcc, TipoArquivoTcc } from '../models/ArquivoTcc';
 import type { ResultadoBanca, StatusBanca } from '../models/Banca';
+import type { TipoNotificacao } from '../models/Notificacao';
 import type { TitulacaoProfessor } from '../models/Professor';
 import type { StatusTcc } from '../models/Tcc';
 
@@ -105,4 +106,24 @@ export function formatarDuracao(inicioIso: string, fimIso: string): string {
   const resto = minutos % 60;
   if (horas === 0) return `${resto} min`;
   return resto === 0 ? `${horas} h` : `${horas} h ${resto} min`;
+}
+
+export const rotuloTipoNotificacao: Record<TipoNotificacao, string> = {
+  CONVITE: 'Convite',
+  AGENDAMENTO: 'Agendamento',
+  LEMBRETE: 'Lembrete',
+  ENVIO_ARQUIVO: 'Envio de PDF',
+  RESULTADO: 'Resultado',
+};
+
+export function formatarQuando(iso: string, agora = Date.now()): string {
+  const minutos = Math.floor((agora - new Date(iso).getTime()) / 60000);
+  if (minutos < 1) return 'agora';
+  if (minutos < 60) return `há ${minutos} min`;
+  const horas = Math.floor(minutos / 60);
+  if (horas < 24) return `há ${horas} h`;
+  const dias = Math.floor(horas / 24);
+  if (dias === 1) return 'ontem';
+  if (dias < 7) return `há ${dias} dias`;
+  return formatarData(iso);
 }

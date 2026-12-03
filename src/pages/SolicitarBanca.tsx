@@ -101,6 +101,7 @@ export default function SolicitarBanca() {
   const [professores, setProfessores] = useState<ProfessorOpcao[]>([]);
   const [salas, setSalas] = useState<Sala[]>([]);
   const [bancas, setBancas] = useState<Banca[]>([]);
+  const [coordenadores, setCoordenadores] = useState<number[]>([]);
   const [disponibilidades, setDisponibilidades] = useState<DisponibilidadeProfessor[]>([]);
   const [membros, setMembros] = useState<MembroBanca[]>([]);
 
@@ -155,6 +156,7 @@ export default function SolicitarBanca() {
           return { id: p.id, usuarioId: p.usuarioId, nome: p.externo ? `${nome} (externo – ${p.instituicaoOrigem})` : nome };
         });
         setProfessores(opcoes);
+        setCoordenadores(usuarios.filter((u) => u.perfil === 'COORDENADOR' && u.ativo).map((u) => u.id));
         setOrientador(opcoes.find((p) => p.id === atual.orientadorId) ?? null);
         setSalas(listaSalas);
         setBancas(listaBancas);
@@ -331,6 +333,17 @@ export default function SolicitarBanca() {
             enviadaEm: agora,
           });
         }
+      }
+
+      for (const usuarioId of coordenadores) {
+        await notificacaoService.criar({
+          usuarioId,
+          bancaId: banca.id,
+          tipo: 'AGENDAMENTO',
+          mensagem: `Nova solicitação de banca: "${tcc.titulo}" em ${formatarDataHora(dataHoraInicio)}. Aguardando confirmação.`,
+          lida: false,
+          enviadaEm: agora,
+        });
       }
 
       setBancas((atuais) => [...atuais, banca]);

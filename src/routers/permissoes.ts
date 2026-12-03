@@ -13,6 +13,7 @@ export const ROTAS = {
   periodos: '/periodos',
   professores: '/professores',
   disponibilidade: '/disponibilidade',
+  notificacoes: '/notificacoes',
   ataBanca: '/atas/:bancaId',
 } as const;
 
@@ -28,6 +29,7 @@ export const PERFIS_DA_ROTA: Record<string, PerfilUsuario[]> = {
   [ROTAS.periodos]: ['COORDENADOR'],
   [ROTAS.professores]: ['COORDENADOR'],
   [ROTAS.disponibilidade]: ['PROFESSOR'],
+  [ROTAS.notificacoes]: ['ALUNO', 'PROFESSOR', 'COORDENADOR'],
   [ROTAS.ataBanca]: ['PROFESSOR', 'COORDENADOR'],
 };
 

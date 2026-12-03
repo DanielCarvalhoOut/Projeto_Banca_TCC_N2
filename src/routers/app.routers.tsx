@@ -14,6 +14,7 @@ import Salas from '../pages/Salas';
 import Periodos from '../pages/Periodos';
 import Professores from '../pages/Professores';
 import Disponibilidade from '../pages/Disponibilidade';
+import Notificacoes from '../pages/Notificacoes';
 import RotaProtegida, { RedirecionarInicio } from './RotaProtegida';
 import { PERFIS_DA_ROTA, ROTAS } from './permissoes';
 
@@ -29,6 +30,7 @@ const paginas: Array<{ rota: string; elemento: ReactElement }> = [
   { rota: ROTAS.periodos, elemento: <Periodos /> },
   { rota: ROTAS.professores, elemento: <Professores /> },
   { rota: ROTAS.disponibilidade, elemento: <Disponibilidade /> },
+  { rota: ROTAS.notificacoes, elemento: <Notificacoes /> },
   { rota: ROTAS.ataBanca, elemento: <AtaBanca /> },
 ];
 

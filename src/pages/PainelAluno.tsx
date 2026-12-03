@@ -7,20 +7,20 @@ import Card from '../components/Card';
 import Icon, { type IconName } from '../components/Icon';
 import Carregando from '../components/Carregando';
 import Ilustracao from '../components/Ilustracao';
+import ItemNotificacao from '../components/ItemNotificacao';
 import PageHeader from '../components/PageHeader';
 import { useAuth } from '../context/AuthContext';
+import { useNotificacoes } from '../context/NotificacoesContext';
 import type { ArquivoTcc } from '../models/ArquivoTcc';
-import type { Notificacao } from '../models/Notificacao';
 import type { PeriodoLetivo } from '../models/PeriodoLetivo';
 import type { StatusTcc, Tcc } from '../models/Tcc';
 import { alunoService } from '../services/alunoService';
 import { arquivoService } from '../services/arquivoService';
-import { notificacaoService } from '../services/notificacaoService';
 import { periodoService } from '../services/periodoService';
 import { professorService } from '../services/professorService';
 import { tccService } from '../services/tccService';
 import { usuarioService } from '../services/usuarioService';
-import { formatarData, formatarDataHora, rotuloStatusTcc, varianteStatusTcc } from '../utils/formatadores';
+import { formatarData, rotuloStatusTcc, varianteStatusTcc } from '../utils/formatadores';
 
 const etapas = ['TCC cadastrado', 'PDF pré-banca aprovado', 'Solicitar banca', 'Defesa', 'Versão final'];
 
@@ -47,7 +47,7 @@ export default function PainelAluno() {
   const [orientacao, setOrientacao] = useState<Orientacao>({ orientador: '—', coorientador: null });
   const [periodo, setPeriodo] = useState<PeriodoLetivo | null>(null);
   const [ultimoPdf, setUltimoPdf] = useState<ArquivoTcc | null>(null);
-  const [notificacoes, setNotificacoes] = useState<Notificacao[]>([]);
+  const { notificacoes, marcarComoLida } = useNotificacoes();
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -63,11 +63,7 @@ export default function PainelAluno() {
     const carregar = async () => {
       setCarregando(true);
       try {
-        const [aluno, listaNotificacoes] = await Promise.all([
-          alunoService.buscarPorUsuarioId(user.id),
-          notificacaoService.listarPorUsuarioId(user.id),
-        ]);
-        setNotificacoes(listaNotificacoes.slice(0, 5));
+        const aluno = await alunoService.buscarPorUsuarioId(user.id);
         if (!aluno) return;
 
         const tccs = await tccService.buscarPorAlunoId(aluno.id);
@@ -224,20 +220,9 @@ export default function PainelAluno() {
           <p className="text-muted small mb-0">Nenhuma notificação por enquanto.</p>
         ) : (
           <ul className="lista-notificacoes">
-            {notificacoes.map((n) => {
-              const positiva = n.tipo === 'ENVIO_ARQUIVO' || n.tipo === 'RESULTADO';
-              return (
-                <li key={n.id}>
-                  <div className="d-flex align-items-start gap-3">
-                    <span className={`notificacao-icone ${positiva ? 'positivo' : ''}`}>
-                      <Icon name={positiva ? 'check-lg' : n.tipo === 'CONVITE' ? 'people' : 'clock'} />
-                    </span>
-                    <span className={`small pt-1 ${n.lida ? 'text-secondary' : 'fw-medium'}`}>{n.mensagem}</span>
-                  </div>
-                  <span className="text-muted small text-nowrap pt-1">{formatarDataHora(n.enviadaEm)}</span>
-                </li>
-              );
-            })}
+            {notificacoes.slice(0, 5).map((n) => (
+              <ItemNotificacao key={n.id} notificacao={n} aoMarcarComoLida={marcarComoLida} />
+            ))}
           </ul>
         )}
       </Card>

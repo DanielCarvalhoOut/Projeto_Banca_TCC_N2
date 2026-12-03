@@ -70,7 +70,7 @@ Todos usam a senha `123`. Na tela de login, os botões de atalho preenchem os tr
 | RF14 | Cálculo da média dos titulares e do resultado (reprovado abaixo de 6,0; aprovado com ressalvas se algum membro pedir correções; aprovado nos demais casos) | Sistema | `models/Avaliacao.ts` |
 | RF15 | O professor cadastra seus horários disponíveis; na solicitação, o aluno só escolhe entre os horários livres em comum dos três titulares, sem os que já têm outra banca | Professor, Aluno | `/disponibilidade`, `/solicitar-banca` |
 | RF16 | Ata da banca com dados da defesa, notas, pareceres, resultado e espaço para assinaturas, pronta para imprimir ou salvar em PDF; a coordenação marca a ata como assinada | Professor, Coordenador | `/atas/:bancaId` |
-| RF17 | Notificações de envio, agendamento e resultado, listadas no painel do aluno | Aluno | `/painel-aluno` |
+| RF17 | Sino com contador de não lidas e lista das notificações (convite, agendamento, envio de PDF e resultado); marcar uma ou todas como lidas e página com filtros | Todos | sino do topo, `/notificacoes` |
 | RF18 | Painel do aluno com as etapas do TCC e os prazos; indicadores de bancas solicitadas, confirmadas e realizadas na agenda | Todos | `/painel-aluno`, `/agenda-bancas` |
 
 Também há tema claro e escuro, com botão na barra superior e no login.
