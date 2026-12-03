@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import type { EstadoLogin } from '../routers/RotaProtegida';
 import { podeAcessar, ROTA_INICIAL } from '../routers/permissoes';
 import Alert from '../components/Alert';
+import BotaoTema from '../components/BotaoTema';
 import CartaoEspelhado from '../components/CartaoEspelhado';
 import Icon from '../components/Icon';
 import Logo from '../components/Logo';
@@ -94,6 +95,7 @@ export default function Login() {
   return (
     <div className="login">
       <ParticulasParalaxe />
+      <BotaoTema className="login-botao-tema" />
 
       <section className="login-capa" aria-label="Apresentação">
         <div className="login-marca subir">
