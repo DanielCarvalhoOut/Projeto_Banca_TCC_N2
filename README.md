@@ -1,67 +1,100 @@
-# Projeto Banca de TCC - Avaliação de N2
-## Autores
+# BancaTCC
+
+Sistema web para agendar bancas de TCC e enviar o PDF do trabalho. O aluno cadastra o TCC e envia o PDF, o orientador aprova a versão que vai para a banca, o aluno solicita a defesa e a coordenação confirma, reagenda ou cancela. No dia da defesa, cada membro registra nota e parecer, e o sistema calcula a nota final e o resultado.
+
+## Integrantes
+
 - Daniel Carvalho Coutinho
 - Gabriel Vicentte dos Santos Ferreira
-## Objetivo
-- Realizar o desenvolvimento de uma aplicação web utilizando: *React* com *TypeScript* para fazer o agendamento de bancas de TCC, esse trabalho propõe a prática de alguns temas como:
-    - Componentização e reaproveitamento de interfaces
-    - Tipagem estática com ***TypeScript*** (interfaces, tipos de união e genéricos)
-    - Organização de um projeto em camadas (*components*, *models*, *pages*, *services*)
-    - Consumo em API REST simulada com o ***JSON SERVER*** 
-    - Construção de interfaces responsivas com ***Bootstrap 5***
 
-## Como Executar o Projeto
+## Tecnologias
 
-### 1. Clonar ou Acessar o Repositório
-```bash
-cd "Projeto_Banca_TCC_N2"
-```
+- React 18 com TypeScript (modo `strict`), criado com Vite
+- React Router
+- Bootstrap 5
+- JSON Server 0.17.4 como API REST simulada
+- Phosphor Icons
 
-### 2. Instalar as Dependências
+## Como executar
+
 ```bash
 npm install
 ```
 
-### 3. Iniciar o Backend Simulado (JSON Server)
-Em um terminal dedicado, execute:
-```bash
-npm run server
-# ou diretamente via npx:
-npx json-server --watch db.json --port 3001
-```
-> O servidor REST estará disponível em: `http://localhost:3001`
+Em um terminal, suba a API (porta 3001):
 
-### 4. Iniciar a Aplicação React
-Em outro terminal, execute:
+```bash
+npm run api
+```
+
+Em outro terminal, suba a aplicação:
+
 ```bash
 npm run dev
 ```
-> Acesse a aplicação no seu navegador pelo endereço indicado no terminal (normalmente `http://localhost:5173` ou `http://localhost:3000`).
 
----
+A aplicação abre em `http://localhost:5173` e a API responde em `http://localhost:3001`.
 
-## Endpoints da API Simulada
+## Usuários de teste
 
-| Método | Endpoint | Descrição |
-| :--- | :--- | :--- |
-| `GET` | `/bancas` | Retorna a lista de todas as bancas cadastradas |
-| `GET` | `/bancas/:id` | Retorna os detalhes de uma banca específica |
-| `POST` | `/bancas` | Cadastra uma nova banca de TCC |
-| `PUT` / `PATCH` | `/bancas/:id` | Atualiza os dados de uma banca existente |
-| `DELETE` | `/bancas/:id` | Remove uma banca do sistema |
+Todos usam a senha `123`. Na tela de login, os botões de atalho preenchem os três primeiros.
 
----
+| Perfil | Nome | E-mail | Situação no `db.json` |
+| :--- | :--- | :--- | :--- |
+| Aluno | Mariana Oliveira | `mariana@univ.edu.br` | TCC apto, banca já solicitada |
+| Professor | Prof. Dr. Carlos Lima | `carlos@univ.edu.br` | Orientador, com PDFs para aprovar e bancas para avaliar |
+| Coordenador | Profa. Helena Costa | `helena@univ.edu.br` | Acesso à agenda e aos cadastros |
+| Aluno | Bianca Teles | `bianca@univ.edu.br` | Banca cancelada, pode solicitar outra |
+| Aluno | João Pereira | `joao@univ.edu.br` | TCC em andamento |
+| Aluno | Ana Souza | `ana@univ.edu.br` | Sem TCC cadastrado |
+| Professor | Profa. Dra. Marta Alves | `marta@univ.edu.br` | Orientadora e avaliadora |
+| Professor | Prof. Dr. Rui Prado | `rui@univ.edu.br` | Professor externo (UFG) |
+| Professor | Profa. Ma. Ana Reis | `ana.reis@univ.edu.br` | Orientadora e coorientadora |
 
-## Scripts Disponíveis
+## Funcionalidades
 
-- `npm run dev`: Inicia o servidor de desenvolvimento React.
-- `npm run server`: Inicia a API REST simulada com `json-server`.
-- `npm run build`: Compila a aplicação para produção com TypeScript e Vite.
-- `npm run preview`: Pré-visualiza localmente a versão gerada para produção.
+| ID | Funcionalidade | Perfil | Onde |
+| :--- | :--- | :--- | :--- |
+| RF01 | Login por e-mail e senha em `/usuarios`, com redirecionamento e telas protegidas por perfil | Todos | `/login` |
+| RF02 | Cadastro de salas: criar, editar, excluir e buscar (exclusão bloqueada se a sala tiver bancas) | Coordenador | `/salas` |
+| RF03 | Cadastro de períodos letivos com janela de agendamento e prazos de envio, validando a ordem das datas (exclusão bloqueada se o período tiver TCCs) | Coordenador | `/periodos` |
+| RF04 | Cadastro de professores com titulação e marcação de externo; o acesso ao sistema é criado junto (exclusão bloqueada se o professor orientar, coorientar ou participar de banca) | Coordenador | `/professores` |
+| RF05 | Cadastro do TCC com título, resumo, palavras-chave, orientador e coorientador opcional | Aluno | `/meu-tcc` |
+| RF06 | Envio do PDF por clique ou arrastando o arquivo, registrando tipo, versão, nome, tamanho e data em `/arquivos` | Aluno | `/envio-pdf` |
+| RF07 | Validação do arquivo: apenas PDF de até 20 MB, com mensagem de erro | Sistema | `/envio-pdf` |
+| RF08 | Histórico de versões com status e observação de cada envio | Aluno, Professor | `/envio-pdf`, `/aprovacao-pdf` |
+| RF09 | Aprovação ou rejeição do PDF pelo orientador; aprovar a pré-banca deixa o TCC apto para banca | Professor | `/aprovacao-pdf` |
+| RF10 | Solicitação de banca com presidente, avaliadores, suplente, data, hora, modalidade e sala ou link, apenas para TCC apto | Aluno | `/solicitar-banca` |
+| RF11 | Bloqueio de duas bancas na mesma sala em horários sobrepostos | Sistema | `/solicitar-banca`, `/agenda-bancas` |
+| RF12 | Agenda de bancas com busca, filtro por status, exportação em CSV e as ações de confirmar, reagendar e cancelar | Coordenador | `/agenda-bancas` |
+| RF13 | Registro da nota (0 a 10) e do parecer de cada membro | Professor | `/avaliacao-banca` |
+| RF14 | Cálculo da média dos titulares e do resultado (reprovado abaixo de 6,0; aprovado com ressalvas se algum membro pedir correções; aprovado nos demais casos) | Sistema | `models/Avaliacao.ts` |
+| RF15 | Horários livres em comum dos membros escolhidos, a partir das disponibilidades cadastradas | Aluno | `/solicitar-banca` |
+| RF17 | Notificações de envio, agendamento e resultado, listadas no painel do aluno | Aluno | `/painel-aluno` |
+| RF18 | Painel do aluno com as etapas do TCC e os prazos; indicadores de bancas solicitadas, confirmadas e realizadas na agenda | Todos | `/painel-aluno`, `/agenda-bancas` |
 
----
+Também há tema claro e escuro, com botão na barra superior e no login.
 
-## Critérios e Boas Práticas Adotadas
-- **TypeScript First**: Ausência de uso de `any` desnecessário, aproveitando ao máximo a inferência e verificação de tipos.
-- **Clean Code & Modularidade**: Funções enxutas, separação nítida de lógica de negócio e renderização de componentes.
-- **Acessibilidade e Usabilidade**: Foco em contrastes adequados, botões intuitivos e feedback rápido em cada ação do usuário.
+## Estrutura
+
+```
+src/
+├── components/   componentes visuais reutilizáveis, sem acesso à API
+├── context/      autenticação e tema
+├── models/       interfaces e tipos das entidades e regras puras
+├── pages/        telas; os cadastros ficam em pastas com Form e Table
+├── routers/      rotas e permissões por perfil
+├── services/     acesso à API (BaseService genérico e um serviço por recurso)
+└── utils/        formatadores e regras de período
+```
+
+## API
+
+O `db.json` tem uma coleção por entidade: `usuarios`, `cursos`, `alunos`, `professores`, `periodos`, `tccs`, `arquivos`, `salas`, `disponibilidades`, `bancas`, `membrosBanca`, `avaliacoes`, `atas` e `notificacoes`. Cada uma aceita `GET`, `POST`, `PUT`, `PATCH` e `DELETE` em `/<coleção>` e `/<coleção>/:id`.
+
+## Scripts
+
+- `npm run dev`: inicia a aplicação em modo de desenvolvimento.
+- `npm run api`: inicia a API com o JSON Server na porta 3001.
+- `npm run build`: verifica os tipos e gera a versão de produção.
+- `npm run preview`: abre a versão de produção gerada.
