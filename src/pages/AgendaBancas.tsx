@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Alert from '../components/Alert';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
@@ -75,6 +76,7 @@ function nomeDaSala(sala: Sala | null): string {
 
 export default function AgendaBancas() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const ehCoordenador = user?.perfil === 'COORDENADOR';
 
   const [linhas, setLinhas] = useState<LinhaAgenda[]>([]);
@@ -359,6 +361,11 @@ export default function AgendaBancas() {
               Cancelar
             </Button>
           </>
+        )}
+        {l.banca.status === 'REALIZADA' && (
+          <Button variant="outline-secondary" size="sm" onClick={() => navigate(`/atas/${l.banca.id}`)}>
+            Ata
+          </Button>
         )}
         <Button variant="outline-primary" size="sm" onClick={() => setDetalhes(l)}>
           Detalhes

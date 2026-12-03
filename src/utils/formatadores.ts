@@ -86,7 +86,7 @@ export const varianteStatusTcc: Record<StatusTcc, BadgeVariant> = {
 };
 
 export const rotuloTitulacao: Record<TitulacaoProfessor, string> = {
-  ESPECIALISTA: 'Especialista',
-  MESTRE: 'Mestre',
-  DOUTOR: 'Doutor',
+  ESPECIALISTA: 'Especialização',
+  MESTRE: 'Mestrado',
+  DOUTOR: 'Doutorado',
 };

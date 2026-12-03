@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Alert from '../components/Alert';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
@@ -77,6 +78,7 @@ interface Dados {
 
 export default function AvaliacaoBanca() {
   const { user } = useAuth();
+  const navigate = useNavigate();
 
   const [professor, setProfessor] = useState<Professor | null>(null);
   const [dados, setDados] = useState<Dados | null>(null);
@@ -386,6 +388,16 @@ export default function AvaliacaoBanca() {
                     {contexto.banca.notaFinal?.toFixed(2).replace('.', ',')}
                   </span>
                 </div>
+              )}
+              {contexto.banca.status === 'REALIZADA' && (
+                <Button
+                  variant="outline-primary"
+                  className="w-100 mt-3"
+                  onClick={() => navigate(`/atas/${contexto.banca.id}`)}
+                >
+                  <Icon name="printer" className="me-1" />
+                  Ver ata da banca
+                </Button>
               )}
             </Card>
           </div>
