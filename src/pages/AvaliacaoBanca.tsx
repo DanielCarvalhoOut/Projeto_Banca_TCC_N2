@@ -374,7 +374,7 @@ export default function AvaliacaoBanca() {
               {contexto.banca.resultado && (
                 <div className="nota-destaque mt-4">
                   <div>
-                    <span className="eyebrow d-block mb-2" style={{ color: 'var(--amber)' }}>
+                    <span className="eyebrow d-block mb-2" style={{ color: 'var(--lima)' }}>
                       Resultado final
                     </span>
                     <Badge variant={varianteResultado[contexto.banca.resultado]}>{contexto.banca.resultado}</Badge>
@@ -431,7 +431,7 @@ export default function AvaliacaoBanca() {
                   <div className="nota-destaque mb-3">
                     <div>
                       <div className="fw-medium">Nota atribuída</div>
-                      <div className="small" style={{ color: 'var(--ink-text-muted)' }}>
+                      <div className="small" style={{ color: 'var(--verde-texto-suave)' }}>
                         Resultado se fosse a média: <Badge variant={varianteResultado[previa]}>{previa}</Badge>
                       </div>
                     </div>

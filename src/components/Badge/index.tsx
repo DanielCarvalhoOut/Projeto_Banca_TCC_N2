@@ -24,7 +24,6 @@ interface BadgeProps {
 }
 
 export default function Badge({ children, variant = 'secondary', className = '' }: BadgeProps) {
-  // Mapeia classes customizadas do Figma se aplicável
   if (variant === 'apto-banca' || variant === 'solicitada') {
     return <span className={`badge-status badge-solicitada ${className}`}>{children}</span>;
   }

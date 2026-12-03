@@ -68,7 +68,7 @@ export default function Sidebar() {
         </ul>
       </nav>
 
-      <div className="sidebar-footer">BancaTCC · v1.0</div>
+      <div className="sidebar-footer mono">BancaTCC · v1.0</div>
     </aside>
   );
 }

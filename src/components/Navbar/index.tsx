@@ -40,7 +40,7 @@ export default function Navbar() {
       </span>
 
       <div className="d-flex align-items-center gap-2">
-        <button type="button" className="icon-button" aria-label="Notificações">
+        <button type="button" className="icon-button sino" aria-label="Notificações">
           <Icon name="bell" />
         </button>
 

@@ -1,30 +1,21 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useState, type CSSProperties, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import type { EstadoLogin } from '../routers/RotaProtegida';
 import { podeAcessar, ROTA_INICIAL } from '../routers/permissoes';
 import Alert from '../components/Alert';
-import Button from '../components/Button';
 import CartaoEspelhado from '../components/CartaoEspelhado';
-import HologramaCapelo from '../components/HologramaCapelo';
-import Input from '../components/Input';
+import Icon from '../components/Icon';
 import Logo from '../components/Logo';
 import PalavrasReveladas from '../components/PalavrasReveladas';
+import ParticulasParalaxe from '../components/ParticulasParalaxe';
 
-const recursos = [
-  { numero: '01', texto: 'Envio versionado do PDF com aprovação do orientador' },
-  { numero: '02', texto: 'Agendamento com checagem de conflito de sala' },
-  { numero: '03', texto: 'Avaliação da banca e cálculo do resultado' },
+const passos = [
+  { titulo: 'Cadastrar o TCC', detalhe: 'Título, resumo, palavras-chave e orientador.' },
+  { titulo: 'Enviar o PDF', detalhe: 'Somente PDF de até 20 MB. O orientador aprova a versão.' },
+  { titulo: 'Agendar a banca', detalhe: 'Membros, data, sala ou link, sem conflito de horário.' },
+  { titulo: 'Resultado', detalhe: 'Média dos titulares e parecer de cada membro.' },
 ];
-
-const linhasTitulo = ['Do PDF à ata,', 'em um só lugar.'];
-const INICIO_TITULO = 0.6;
-const INTERVALO_PALAVRAS = 0.09;
-const DURACAO_PALAVRA = 0.7;
-const fimDoTitulo =
-  INICIO_TITULO +
-  (linhasTitulo.join(' ').split(' ').length - 1) * INTERVALO_PALAVRAS +
-  DURACAO_PALAVRA * 0.6;
 
 const atalhos = [
   { email: 'mariana@univ.edu.br', rotulo: 'Aluna' },
@@ -32,37 +23,22 @@ const atalhos = [
   { email: 'helena@univ.edu.br', rotulo: 'Coordenação' },
 ];
 
+const FORMATO_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const DOMINIO_INSTITUCIONAL = '@univ.edu.br';
+
+function atraso(segundos: number): CSSProperties {
+  return { animationDelay: `${segundos}s` };
+}
+
 export default function Login() {
-  const [email, setEmail] = useState('mariana@univ.edu.br');
-  const [senha, setSenha] = useState('123');
-  const [lembrar, setLembrar] = useState(true);
+  const [email, setEmail] = useState('');
+  const [senha, setSenha] = useState('');
+  const [verSenha, setVerSenha] = useState(false);
+  const [tocouEmail, setTocouEmail] = useState(false);
+  const [enviado, setEnviado] = useState(false);
+  const [passoAtivo, setPassoAtivo] = useState<number | null>(null);
   const [erro, setErro] = useState('');
   const [carregando, setCarregando] = useState(false);
-  const [hologramaAtivo, setHologramaAtivo] = useState(false);
-  const raizRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const raiz = raizRef.current;
-    if (!raiz || !hologramaAtivo) return;
-    if (!window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
-
-    let quadro = 0;
-    const mover = (e: PointerEvent) => {
-      cancelAnimationFrame(quadro);
-      quadro = requestAnimationFrame(() => {
-        raiz.style.setProperty('--hx', ((e.clientX / window.innerWidth) * 2 - 1).toFixed(3));
-        raiz.style.setProperty('--hy', ((e.clientY / window.innerHeight) * 2 - 1).toFixed(3));
-      });
-    };
-
-    window.addEventListener('pointermove', mover);
-    return () => {
-      window.removeEventListener('pointermove', mover);
-      cancelAnimationFrame(quadro);
-      raiz.style.removeProperty('--hx');
-      raiz.style.removeProperty('--hy');
-    };
-  }, [hologramaAtivo]);
 
   const { login, user, possuiAcesso } = useAuth();
   const navigate = useNavigate();
@@ -73,14 +49,20 @@ export default function Login() {
     return <Navigate to={ROTA_INICIAL[user.perfil]} replace />;
   }
 
+  const emailValido = FORMATO_EMAIL.test(email);
+  const emailInvalido = (tocouEmail || enviado) && !emailValido;
+  const senhaFaltando = enviado && senha.length === 0;
+
+  let ajudaEmail = '';
+  if (emailInvalido) ajudaEmail = email.length === 0 ? 'Informe seu e-mail.' : 'Esse e-mail parece incompleto.';
+  else if (emailValido && !email.endsWith(DOMINIO_INSTITUCIONAL)) ajudaEmail = `Use o e-mail institucional (${DOMINIO_INSTITUCIONAL}).`;
+
   const entrar = async (e: FormEvent) => {
     e.preventDefault();
+    setEnviado(true);
+    setTocouEmail(true);
     setErro('');
-
-    if (!email) {
-      setErro('Informe seu e-mail institucional.');
-      return;
-    }
+    if (!emailValido || senha.length === 0) return;
 
     setCarregando(true);
     try {
@@ -101,110 +83,173 @@ export default function Login() {
     }
   };
 
+  const escolherAtalho = (emailAtalho: string) => {
+    setEmail(emailAtalho);
+    setSenha('123');
+    setTocouEmail(true);
+    setEnviado(false);
+    setErro('');
+  };
+
   return (
-    <div ref={raizRef} className={`login ${hologramaAtivo ? 'login-holograma-ativo' : ''}`}>
+    <div className="login">
+      <ParticulasParalaxe />
+
       <section className="login-capa" aria-label="Apresentação">
-        <HologramaCapelo ativo={hologramaAtivo} />
-        <div className="login-capa-topo">
-          <Logo tamanho={28} />
-          <span>Período 2026-2</span>
+        <div className="login-marca subir">
+          <Logo tamanho={40} />
+          <span className="mono login-periodo">Período 2026-2</span>
         </div>
 
-        <div>
-          <span className="eyebrow">Sistema de bancas de TCC</span>
+        <div className="login-chamada">
+          <span className="mono login-eyebrow subir" style={atraso(0.1)}>
+            Sistema de bancas de TCC
+          </span>
           <h1 className="login-titulo">
-            <PalavrasReveladas linhas={linhasTitulo} atrasoInicial={INICIO_TITULO} intervalo={INTERVALO_PALAVRAS} />
+            <PalavrasReveladas frase="Do PDF à ata, em um só lugar." destaques={['PDF', 'ata,']} />
           </h1>
-          <p className="login-tagline aparecer-depois" style={{ animationDelay: `${fimDoTitulo}s` }}>
-            Agende, envie e acompanhe a sua defesa.
+          <p className="login-tagline subir" style={atraso(0.25)}>
+            Passe o mouse pelas etapas do seu TCC até o resultado da banca.
           </p>
         </div>
 
-        <div className="login-recursos aparecer-depois" style={{ animationDelay: `${fimDoTitulo + 0.15}s` }}>
-          {recursos.map((r) => (
-            <div key={r.numero}>
-              <div className="login-recurso-numero">{r.numero}</div>
-              <div className="login-recurso-texto">{r.texto}</div>
-            </div>
-          ))}
-        </div>
+        <ol className="login-passos">
+          {passos.map((passo, i) => {
+            const ativo = passoAtivo === i;
+            return (
+              <li
+                key={passo.titulo}
+                className={`login-passo subir ${ativo ? 'ativo' : ''}`}
+                style={atraso(0.35 + i * 0.08)}
+                tabIndex={0}
+                onMouseEnter={() => setPassoAtivo(i)}
+                onFocus={() => setPassoAtivo(i)}
+                onMouseLeave={() => setPassoAtivo(null)}
+                onBlur={() => setPassoAtivo(null)}
+              >
+                <span className="mono login-passo-numero">{String(i + 1).padStart(2, '0')}</span>
+                <span className="login-passo-texto">
+                  <span className="login-passo-titulo">{passo.titulo}</span>
+                  {ativo && <span className="login-passo-detalhe surgir">{passo.detalhe}</span>}
+                </span>
+                <span className="login-passo-seta" aria-hidden="true">
+                  <Icon name="arrow-right" />
+                </span>
+              </li>
+            );
+          })}
+        </ol>
       </section>
 
-      <main className="login-form-area">
-        <CartaoEspelhado className="login-cartao" aoMudarAtividade={setHologramaAtivo}>
-          <span className="eyebrow">Acesso</span>
-          <h2 className="page-title mb-1">Entrar</h2>
-          <p className="text-secondary mb-4">Use seu e-mail institucional e sua senha.</p>
+      <main className="login-form-area subir" style={atraso(0.2)}>
+        <CartaoEspelhado className="login-cartao">
+          <form onSubmit={entrar} noValidate className="login-form">
+            <div className="login-cabecalho">
+              <span className="mono login-rotulo">Acesso</span>
+              <h2 className="login-cartao-titulo">Entrar</h2>
+              <p>Use seu e-mail institucional e sua senha.</p>
+            </div>
 
-          {rotaDesejada && !erro && (
-            <Alert variant="warning">Faça login para acessar essa página.</Alert>
-          )}
+            {rotaDesejada && !erro && <Alert variant="warning">Faça login para acessar essa página.</Alert>}
+            {erro && (
+              <Alert variant="danger" onClose={() => setErro('')}>
+                {erro}
+              </Alert>
+            )}
 
-          {erro && (
-            <Alert variant="danger" onClose={() => setErro('')}>
-              {erro}
-            </Alert>
-          )}
-
-          <form onSubmit={entrar} noValidate>
-            <Input
-              label="E-mail"
-              type="email"
-              id="email"
-              name="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="nome@univ.edu.br"
-              autoComplete="username"
-              required
-            />
-            <Input
-              label="Senha"
-              type="password"
-              id="senha"
-              name="senha"
-              value={senha}
-              onChange={(e) => setSenha(e.target.value)}
-              autoComplete="current-password"
-              required
-            />
-
-            <div className="form-check mb-4">
-              <input
-                className="form-check-input"
-                type="checkbox"
-                id="lembrar"
-                checked={lembrar}
-                onChange={(e) => setLembrar(e.target.checked)}
-              />
-              <label className="form-check-label small text-secondary" htmlFor="lembrar">
-                Manter conectado neste navegador
+            <div className="login-campo">
+              <label htmlFor="email" className="form-label">
+                E-mail
               </label>
-            </div>
-
-            <Button type="submit" variant="primary" className="w-100 py-2" disabled={carregando}>
-              {carregando ? 'Entrando...' : 'Entrar'}
-            </Button>
-          </form>
-
-          <div className="mt-4 pt-4 border-top">
-            <span className="eyebrow d-block mb-2">Usuários de teste</span>
-            <div className="login-atalhos">
-              {atalhos.map((a) => (
-                <Button
-                  key={a.email}
-                  variant={email === a.email ? 'primary' : 'outline-secondary'}
-                  size="sm"
-                  onClick={() => {
-                    setEmail(a.email);
-                    setSenha('123');
+              <div className="login-campo-caixa">
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  className={`form-control campo ${emailInvalido ? 'is-invalid' : ''}`}
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setEnviado(false);
                   }}
-                >
-                  {a.rotulo}
-                </Button>
-              ))}
+                  onBlur={() => setTocouEmail(true)}
+                  placeholder="nome@univ.edu.br"
+                  autoComplete="username"
+                  aria-invalid={emailInvalido}
+                  aria-describedby="email-ajuda"
+                  required
+                />
+                {emailValido && (
+                  <span className="login-campo-ok surgir" role="img" aria-label="E-mail válido">
+                    <Icon name="check-lg" />
+                  </span>
+                )}
+              </div>
+              <span id="email-ajuda" className={`login-ajuda ${emailInvalido ? 'erro' : ''}`}>
+                {ajudaEmail}
+              </span>
             </div>
-          </div>
+
+            <div className="login-campo">
+              <label htmlFor="senha" className="form-label">
+                Senha
+              </label>
+              <div className="login-campo-caixa">
+                <input
+                  id="senha"
+                  name="senha"
+                  type={verSenha ? 'text' : 'password'}
+                  className={`form-control campo campo-com-acao ${senhaFaltando ? 'is-invalid' : ''}`}
+                  value={senha}
+                  onChange={(e) => {
+                    setSenha(e.target.value);
+                    setEnviado(false);
+                  }}
+                  placeholder="Sua senha"
+                  autoComplete="current-password"
+                  aria-invalid={senhaFaltando}
+                  aria-describedby="senha-ajuda"
+                  required
+                />
+                <button
+                  type="button"
+                  className="login-olho"
+                  onClick={() => setVerSenha((v) => !v)}
+                  aria-label={verSenha ? 'Ocultar senha' : 'Mostrar senha'}
+                  aria-pressed={verSenha}
+                >
+                  <Icon name={verSenha ? 'eye-slash' : 'eye'} />
+                </button>
+              </div>
+              <span id="senha-ajuda" className="login-ajuda erro">
+                {senhaFaltando ? 'Informe sua senha.' : ''}
+              </span>
+            </div>
+
+            <button type="submit" className="botao-pilula" disabled={carregando}>
+              {carregando ? 'Entrando…' : 'Entrar'}
+              <span className="botao-pilula-seta" aria-hidden="true">
+                <Icon name="arrow-right" />
+              </span>
+            </button>
+
+            <div className="login-atalhos-area">
+              <span className="mono login-rotulo">Usuários de teste · clique para preencher</span>
+              <div className="login-atalhos">
+                {atalhos.map((a) => (
+                  <button
+                    key={a.email}
+                    type="button"
+                    className={`chip ${email === a.email ? 'selecionado' : ''}`}
+                    aria-pressed={email === a.email}
+                    onClick={() => escolherAtalho(a.email)}
+                  >
+                    {a.rotulo}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </form>
         </CartaoEspelhado>
       </main>
     </div>

@@ -4,20 +4,26 @@ interface LogoProps {
   className?: string;
 }
 
-export default function Logo({ tamanho = 32, comNome = true, className = '' }: LogoProps) {
+export default function Logo({ tamanho = 34, comNome = true, className = '' }: LogoProps) {
   return (
     <span className={`logo ${className}`}>
-      <svg width={tamanho} height={tamanho} viewBox="0 0 32 32" aria-hidden="true" className="logo-mark">
-        <rect x="1" y="1" width="30" height="30" rx="8" className="logo-mark-bg" />
-        <rect x="8" y="9" width="16" height="3" rx="1.5" className="logo-mark-accent" />
-        <rect x="8" y="15" width="11" height="3" rx="1.5" className="logo-mark-line" />
-        <rect x="8" y="21" width="16" height="3" rx="1.5" className="logo-mark-line logo-mark-line-soft" />
-      </svg>
-      {comNome && (
-        <span className="logo-nome">
-          Banca<span className="logo-nome-destaque">TCC</span>
-        </span>
-      )}
+      <span className="logo-icone" style={{ width: tamanho, height: tamanho }}>
+        <svg
+          width={Math.round(tamanho * 0.5)}
+          height={Math.round(tamanho * 0.5)}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M22 10 12 5 2 10l10 5 10-5z" />
+          <path d="M6 12v5c3 2 9 2 12 0v-5" />
+        </svg>
+      </span>
+      {comNome && <span className="logo-nome">BancaTCC</span>}
     </span>
   );
 }

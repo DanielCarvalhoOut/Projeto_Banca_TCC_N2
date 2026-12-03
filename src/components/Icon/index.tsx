@@ -23,7 +23,9 @@ export type IconName =
   | 'download'
   | 'info-circle'
   | 'clock'
-  | 'plus-lg';
+  | 'plus-lg'
+  | 'eye'
+  | 'eye-slash';
 
 interface IconProps {
   name: IconName;
