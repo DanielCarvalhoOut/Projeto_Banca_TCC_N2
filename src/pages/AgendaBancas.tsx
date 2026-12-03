@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import Alert from '../components/Alert';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
-import Icon from '../components/Icon';
+import CartaoResumo from '../components/CartaoResumo';
+import Icon, { type IconName } from '../components/Icon';
 import Input from '../components/Input';
 import PageHeader from '../components/PageHeader';
 import Modal from '../components/Modal';
@@ -273,15 +274,12 @@ export default function AgendaBancas() {
   });
 
   const contar = (...status: StatusBanca[]) => linhas.filter((l) => status.includes(l.banca.status)).length;
-  const metricas = [
-    { rotulo: 'Aguardando confirmação', valor: contar('SOLICITADA', 'REAGENDADA'), classe: 'metric-card-destaque' },
-    { rotulo: 'Confirmadas', valor: contar('CONFIRMADA'), classe: '' },
-    { rotulo: 'Realizadas', valor: contar('REALIZADA'), classe: '' },
-    {
-      rotulo: 'Conflitos de sala',
-      valor: linhas.filter((l) => l.conflito).length,
-      classe: linhas.some((l) => l.conflito) ? 'metric-card-alerta' : '',
-    },
+  const conflitos = linhas.filter((l) => l.conflito).length;
+  const metricas: { rotulo: string; valor: number; icone: IconName; alerta?: boolean }[] = [
+    { rotulo: 'Aguardando confirmação', valor: contar('SOLICITADA', 'REAGENDADA'), icone: 'hourglass-split' },
+    { rotulo: 'Confirmadas', valor: contar('CONFIRMADA'), icone: 'calendar-week' },
+    { rotulo: 'Realizadas', valor: contar('REALIZADA'), icone: 'check-circle' },
+    { rotulo: 'Conflitos de sala', valor: conflitos, icone: 'exclamation-triangle', alerta: conflitos > 0 },
   ];
 
   const colunas: Column<LinhaAgenda>[] = [
@@ -371,14 +369,9 @@ export default function AgendaBancas() {
         subtitle={periodo ? `Período ${periodo.descricao} · confirme, reagende ou cancele as defesas.` : undefined}
       />
 
-      <div className="row g-3 mb-4">
-        {metricas.map((m) => (
-          <div className="col-6 col-lg-3" key={m.rotulo}>
-            <div className={`metric-card ${m.classe}`}>
-              <span className="eyebrow">{m.rotulo}</span>
-              <div className="metric-number">{String(m.valor).padStart(2, '0')}</div>
-            </div>
-          </div>
+      <div className="grade-resumo mb-4">
+        {metricas.map((m, i) => (
+          <CartaoResumo key={m.rotulo} rotulo={m.rotulo} valor={m.valor} icone={m.icone} alerta={m.alerta} atraso={0.05 + i * 0.07} />
         ))}
       </div>
 

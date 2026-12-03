@@ -1,14 +1,15 @@
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from '../Sidebar';
 import Navbar from '../Navbar';
 
 export default function AppLayout() {
+  const { pathname } = useLocation();
   return (
     <div className="app-layout">
       <Sidebar />
       <div className="main-content-wrapper">
         <Navbar />
-        <div className="page-container">
+        <div className="page-container subir" key={pathname}>
           <Outlet />
         </div>
       </div>

@@ -367,9 +367,9 @@ button:hover > .user-avatar {
 }
 
 .page-title {
-  font-size: clamp(1.75rem, 2.6vw, 2.4rem);
-  font-weight: 500;
-  letter-spacing: -0.035em;
+  font-size: clamp(1.8rem, 2.6vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
   line-height: 1.08;
   margin: 0.4rem 0 0;
 }
@@ -389,11 +389,12 @@ button:hover > .user-avatar {
 
 .card {
   --bs-card-border-color: var(--line);
-  --bs-card-border-radius: var(--radius);
-  --bs-card-inner-border-radius: calc(var(--radius) - 1px);
+  --bs-card-border-radius: var(--radius-lg);
+  --bs-card-inner-border-radius: calc(var(--radius-lg) - 1px);
   --bs-card-cap-bg: var(--surface);
   background-color: var(--surface);
   border: 1px solid var(--line) !important;
+  overflow: hidden;
 }
 
 .shadow-sm {
@@ -403,7 +404,7 @@ button:hover > .user-avatar {
 .card-header {
   border-bottom: 1px solid var(--line);
   padding: 1rem 1.25rem;
-  font-weight: 600 !important;
+  font-weight: 700 !important;
   letter-spacing: -0.01em;
 }
 
@@ -604,9 +605,21 @@ button:hover > .user-avatar {
 
 .table {
   --bs-table-bg: transparent;
-  --bs-table-hover-bg: var(--linha-destaque);
+  --bs-table-hover-bg: transparent;
   --bs-table-border-color: var(--line);
   margin-bottom: 0;
+}
+
+.table > tbody > tr > td {
+  background-image: linear-gradient(var(--linha-destaque), var(--linha-destaque));
+  background-repeat: no-repeat;
+  background-position: bottom;
+  background-size: 100% 0%;
+  transition: background-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.table > tbody > tr:hover > td {
+  background-size: 100% 100%;
 }
 
 .table > thead th,
@@ -614,9 +627,10 @@ button:hover > .user-avatar {
   --bs-table-bg: var(--surface-muted);
   background-color: var(--surface-muted) !important;
   color: var(--text-muted);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   border-bottom: 1px solid var(--line);
   padding-top: 0.75rem;
@@ -667,16 +681,28 @@ button:hover > .user-avatar {
 .badge {
   font-weight: 600;
   letter-spacing: 0.02em;
+  border-radius: 999px;
+  padding: 0.35em 0.75em;
 }
 
 .badge-status {
-  display: inline-block;
-  padding: 0.3rem 0.6rem;
-  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
   font-weight: 600;
   font-size: 0.7rem;
   letter-spacing: 0.06em;
   white-space: nowrap;
+}
+
+.badge-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
 }
 
 .badge-solicitada,
@@ -748,8 +774,8 @@ button:hover > .user-avatar {
 .hero-tcc-titulo {
   color: #fff;
   font-size: clamp(1.4rem, 2.4vw, 2rem);
-  font-weight: 500;
-  letter-spacing: -0.03em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   line-height: 1.15;
   margin: 0.6rem 0 0.75rem;
   max-width: 820px;
@@ -841,49 +867,27 @@ button:hover > .user-avatar {
 .prazo-card {
   background-color: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   padding: 1.4rem 1.5rem;
   height: 100%;
   display: flex;
   flex-direction: column;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.prazo-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--verde);
+  box-shadow: 0 14px 30px rgba(14, 47, 38, 0.1);
 }
 
 .prazo-numero {
-  font-size: 2.1rem;
-  color: var(--lima-forte);
+  font-size: clamp(1.45rem, 2.1vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--verde);
   line-height: 1.1;
   margin: 0.5rem 0 0.75rem;
-}
-
-.metric-card {
-  background: var(--surface);
-  border-radius: var(--radius);
-  padding: 1.25rem 1.4rem;
-  border: 1px solid var(--line);
-  height: 100%;
-}
-
-.metric-number {
-  font-size: 2.6rem;
-  font-weight: 300;
-  line-height: 1;
-  margin-top: 0.6rem;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
-}
-
-.metric-card-destaque .metric-number {
-  color: var(--lima-forte);
-}
-
-.metric-card-alerta {
-  border-color: #e7c2b7;
-  background-color: var(--erro-soft);
-}
-
-.metric-card-alerta .metric-number {
-  color: var(--erro);
 }
 
 .lista-notificacoes {
@@ -1059,10 +1063,76 @@ button:hover > .user-avatar {
 
 .nota-destaque-valor {
   font-size: 2.4rem;
-  font-weight: 300;
-  letter-spacing: -0.04em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--lima);
   line-height: 1;
+}
+
+.grade-resumo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px;
+}
+
+.cartao-resumo-area {
+  perspective: 900px;
+}
+
+.cartao-espelhado.cartao-resumo {
+  height: 100%;
+  border-radius: var(--radius-lg);
+  background-color: var(--verde);
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(14, 47, 38, 0.18);
+}
+
+.cartao-espelhado.cartao-resumo.cartao-espelhado-ativo {
+  box-shadow: 0 22px 40px rgba(14, 47, 38, 0.35);
+}
+
+.cartao-espelhado.cartao-resumo-alerta {
+  background-color: #8a3322;
+}
+
+.cartao-resumo .cartao-espelhado-conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 22px;
+}
+
+.cartao-resumo-rotulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: #d3e3dc;
+}
+
+.cartao-resumo-icone {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background-color: rgba(198, 242, 107, 0.16);
+  color: var(--lima);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+}
+
+.cartao-resumo-alerta .cartao-resumo-icone {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #ffd9cf;
+}
+
+.cartao-resumo-valor {
+  font-size: 2.4rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .subir {
@@ -1582,6 +1652,8 @@ button:hover > .user-avatar {
 
   .particula,
   .palavra,
+  .table > tbody > tr > td,
+  .prazo-card,
   .cartao-espelhado,
   .cartao-espelhado-ativo,
   .botao-pilula,
@@ -1598,6 +1670,7 @@ button:hover > .user-avatar {
   }
 
   .botao-pilula:hover:not(:disabled),
+  .prazo-card:hover,
   .chip:hover,
   .icon-button:hover,
   .btn-primary:hover:not(:disabled),

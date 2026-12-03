@@ -23,26 +23,20 @@ interface BadgeProps {
   className?: string;
 }
 
-export default function Badge({ children, variant = 'secondary', className = '' }: BadgeProps) {
-  if (variant === 'apto-banca' || variant === 'solicitada') {
-    return <span className={`badge-status badge-solicitada ${className}`}>{children}</span>;
-  }
-  if (variant === 'confirmada') {
-    return <span className={`badge-status badge-confirmada ${className}`}>{children}</span>;
-  }
-  if (variant === 'realizada' || variant === 'aprovado') {
-    return <span className={`badge-status badge-realizada ${className}`}>{children}</span>;
-  }
-  if (variant === 'cancelada') {
-    return <span className={`badge-status badge-cancelada ${className}`}>{children}</span>;
-  }
-  if (variant === 'rejeitado') {
-    return <span className={`badge-status badge-rejeitado ${className}`}>{children}</span>;
-  }
+const classesDeStatus: Partial<Record<BadgeVariant, string>> = {
+  'apto-banca': 'badge-solicitada',
+  solicitada: 'badge-solicitada',
+  confirmada: 'badge-confirmada',
+  realizada: 'badge-realizada',
+  aprovado: 'badge-realizada',
+  cancelada: 'badge-cancelada',
+  rejeitado: 'badge-rejeitado',
+};
 
-  return (
-    <span className={`badge text-bg-${variant} ${className}`}>
-      {children}
-    </span>
-  );
+export default function Badge({ children, variant = 'secondary', className = '' }: BadgeProps) {
+  const classeStatus = classesDeStatus[variant];
+  if (classeStatus) {
+    return <span className={`badge-status ${classeStatus} ${className}`}>{children}</span>;
+  }
+  return <span className={`badge text-bg-${variant} ${className}`}>{children}</span>;
 }
