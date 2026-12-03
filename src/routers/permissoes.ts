@@ -1,0 +1,39 @@
+import type { PerfilUsuario } from '../models/Usuario';
+
+export const ROTAS = {
+  login: '/login',
+  painelAluno: '/painel-aluno',
+  meuTcc: '/meu-tcc',
+  envioPdf: '/envio-pdf',
+  solicitarBanca: '/solicitar-banca',
+  aprovacaoPdf: '/aprovacao-pdf',
+  avaliacaoBanca: '/avaliacao-banca',
+  agendaBancas: '/agenda-bancas',
+  salas: '/salas',
+  periodos: '/periodos',
+  professores: '/professores',
+} as const;
+
+export const PERFIS_DA_ROTA: Record<string, PerfilUsuario[]> = {
+  [ROTAS.painelAluno]: ['ALUNO'],
+  [ROTAS.meuTcc]: ['ALUNO'],
+  [ROTAS.envioPdf]: ['ALUNO'],
+  [ROTAS.solicitarBanca]: ['ALUNO'],
+  [ROTAS.aprovacaoPdf]: ['PROFESSOR'],
+  [ROTAS.avaliacaoBanca]: ['PROFESSOR'],
+  [ROTAS.agendaBancas]: ['PROFESSOR', 'COORDENADOR'],
+  [ROTAS.salas]: ['COORDENADOR'],
+  [ROTAS.periodos]: ['COORDENADOR'],
+  [ROTAS.professores]: ['COORDENADOR'],
+};
+
+export const ROTA_INICIAL: Record<PerfilUsuario, string> = {
+  ALUNO: ROTAS.painelAluno,
+  PROFESSOR: ROTAS.agendaBancas,
+  COORDENADOR: ROTAS.agendaBancas,
+};
+
+export function podeAcessar(perfil: PerfilUsuario, rota: string): boolean {
+  const perfis = PERFIS_DA_ROTA[rota];
+  return perfis !== undefined && perfis.includes(perfil);
+}

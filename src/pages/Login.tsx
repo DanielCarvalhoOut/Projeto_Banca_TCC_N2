@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import type { EstadoLogin } from '../routers/RotaProtegida';
+import { podeAcessar, ROTA_INICIAL } from '../routers/permissoes';
 import Alert from '../components/Alert';
 import Button from '../components/Button';
 import CartaoEspelhado from '../components/CartaoEspelhado';
@@ -62,8 +64,14 @@ export default function Login() {
     };
   }, [hologramaAtivo]);
 
-  const { login, user } = useAuth();
+  const { login, user, possuiAcesso } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const rotaDesejada = (location.state as EstadoLogin | null)?.de;
+
+  if (user && possuiAcesso()) {
+    return <Navigate to={ROTA_INICIAL[user.perfil]} replace />;
+  }
 
   const entrar = async (e: FormEvent) => {
     e.preventDefault();
@@ -76,18 +84,16 @@ export default function Login() {
 
     setCarregando(true);
     try {
-      const sucesso = await login(email, senha);
-      if (sucesso) {
-        if (email.includes('helena') || user?.perfil === 'COORDENADOR') {
-          navigate('/agenda-bancas');
-        } else if (email.includes('carlos') || email.includes('marta') || user?.perfil === 'PROFESSOR') {
-          navigate('/agenda-bancas');
-        } else {
-          navigate('/painel-aluno');
-        }
-      } else {
-        navigate('/painel-aluno');
+      const autenticado = await login(email, senha);
+      if (!autenticado) {
+        setErro('E-mail ou senha inválidos.');
+        return;
       }
+      const destino =
+        rotaDesejada && podeAcessar(autenticado.perfil, rotaDesejada)
+          ? rotaDesejada
+          : ROTA_INICIAL[autenticado.perfil];
+      navigate(destino, { replace: true });
     } catch {
       setErro('Erro ao autenticar. Tente novamente.');
     } finally {
@@ -129,6 +135,10 @@ export default function Login() {
           <span className="eyebrow">Acesso</span>
           <h2 className="page-title mb-1">Entrar</h2>
           <p className="text-secondary mb-4">Use seu e-mail institucional e sua senha.</p>
+
+          {rotaDesejada && !erro && (
+            <Alert variant="warning">Faça login para acessar essa página.</Alert>
+          )}
 
           {erro && (
             <Alert variant="danger" onClose={() => setErro('')}>

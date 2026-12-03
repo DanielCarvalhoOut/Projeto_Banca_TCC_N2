@@ -1,4 +1,5 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import type { ReactElement } from 'react';
+import { Route, Routes } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
 import Login from '../pages/Login';
 import PainelAluno from '../pages/PainelAluno';
@@ -11,24 +12,42 @@ import AvaliacaoBanca from '../pages/AvaliacaoBanca';
 import Salas from '../pages/Salas';
 import Periodos from '../pages/Periodos';
 import Professores from '../pages/Professores';
+import RotaProtegida, { RedirecionarInicio } from './RotaProtegida';
+import { PERFIS_DA_ROTA, ROTAS } from './permissoes';
+
+const paginas: Array<{ rota: string; elemento: ReactElement }> = [
+  { rota: ROTAS.painelAluno, elemento: <PainelAluno /> },
+  { rota: ROTAS.meuTcc, elemento: <CadastroTcc /> },
+  { rota: ROTAS.envioPdf, elemento: <EnvioPdf /> },
+  { rota: ROTAS.solicitarBanca, elemento: <SolicitarBanca /> },
+  { rota: ROTAS.aprovacaoPdf, elemento: <AprovacaoPdf /> },
+  { rota: ROTAS.avaliacaoBanca, elemento: <AvaliacaoBanca /> },
+  { rota: ROTAS.agendaBancas, elemento: <AgendaBancas /> },
+  { rota: ROTAS.salas, elemento: <Salas /> },
+  { rota: ROTAS.periodos, elemento: <Periodos /> },
+  { rota: ROTAS.professores, elemento: <Professores /> },
+];
 
 export const AppRouter = () => {
   return (
     <Routes>
-      <Route path="/login" element={<Login />} />
-      <Route element={<AppLayout />}>
-        <Route path="/" element={<Navigate to="/painel-aluno" replace />} />
-        <Route path="/painel-aluno" element={<PainelAluno />} />
-        <Route path="/meu-tcc" element={<CadastroTcc />} />
-        <Route path="/envio-pdf" element={<EnvioPdf />} />
-        <Route path="/aprovacao-pdf" element={<AprovacaoPdf />} />
-        <Route path="/solicitar-banca" element={<SolicitarBanca />} />
-        <Route path="/agenda-bancas" element={<AgendaBancas />} />
-        <Route path="/avaliacao-banca" element={<AvaliacaoBanca />} />
-        <Route path="/salas" element={<Salas />} />
-        <Route path="/periodos" element={<Periodos />} />
-        <Route path="/professores" element={<Professores />} />
-        <Route path="*" element={<Navigate to="/painel-aluno" replace />} />
+      <Route path={ROTAS.login} element={<Login />} />
+      <Route
+        element={
+          <RotaProtegida>
+            <AppLayout />
+          </RotaProtegida>
+        }
+      >
+        <Route path="/" element={<RedirecionarInicio />} />
+        {paginas.map(({ rota, elemento }) => (
+          <Route
+            key={rota}
+            path={rota}
+            element={<RotaProtegida perfis={PERFIS_DA_ROTA[rota]}>{elemento}</RotaProtegida>}
+          />
+        ))}
+        <Route path="*" element={<RedirecionarInicio />} />
       </Route>
     </Routes>
   );
