@@ -838,29 +838,20 @@ button:hover > .user-avatar {
 
 .badge {
   font-weight: 600;
-  letter-spacing: 0.02em;
-  border-radius: 999px;
-  padding: 0.35em 0.75em;
+  letter-spacing: 0.01em;
+  border-radius: 4px;
+  padding: 0.35em 0.6em;
 }
 
 .badge-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.3rem 0.7rem;
-  border-radius: 999px;
+  display: inline-block;
+  padding: 0.22rem 0.55rem 0.22rem 0.5rem;
+  border-left: 3px solid currentColor;
+  border-radius: 3px;
   font-weight: 600;
-  font-size: 0.7rem;
-  letter-spacing: 0.06em;
+  font-size: 0.74rem;
+  line-height: 1.35;
   white-space: nowrap;
-}
-
-.badge-status::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: currentColor;
 }
 
 .badge-solicitada,
@@ -1384,35 +1375,23 @@ button:hover > .user-avatar {
 }
 
 .indicador {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.82rem;
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  font-size: 0.78rem;
   font-weight: 600;
-}
-
-.indicador::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  box-sizing: border-box;
+  line-height: 1.4;
 }
 
 .indicador-sim {
+  border-color: transparent;
+  background-color: var(--ok-soft);
   color: var(--indicador-sim-texto);
-}
-
-.indicador-sim::before {
-  background-color: var(--indicador-sim);
 }
 
 .indicador-nao {
   color: var(--text-muted);
-}
-
-.indicador-nao::before {
-  border: 2px solid #9aa6a0;
 }
 
 .campo-busca {
