@@ -838,29 +838,20 @@ button:hover > .user-avatar {
 
 .badge {
   font-weight: 600;
-  letter-spacing: 0.02em;
-  border-radius: 999px;
-  padding: 0.35em 0.75em;
+  letter-spacing: 0.01em;
+  border-radius: 4px;
+  padding: 0.35em 0.6em;
 }
 
 .badge-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.3rem 0.7rem;
-  border-radius: 999px;
+  display: inline-block;
+  padding: 0.22rem 0.55rem 0.22rem 0.5rem;
+  border-left: 3px solid currentColor;
+  border-radius: 3px;
   font-weight: 600;
-  font-size: 0.7rem;
-  letter-spacing: 0.06em;
+  font-size: 0.74rem;
+  line-height: 1.35;
   white-space: nowrap;
-}
-
-.badge-status::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: currentColor;
 }
 
 .badge-solicitada,
@@ -1384,35 +1375,23 @@ button:hover > .user-avatar {
 }
 
 .indicador {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.82rem;
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  font-size: 0.78rem;
   font-weight: 600;
-}
-
-.indicador::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  box-sizing: border-box;
+  line-height: 1.4;
 }
 
 .indicador-sim {
+  border-color: transparent;
+  background-color: var(--ok-soft);
   color: var(--indicador-sim-texto);
-}
-
-.indicador-sim::before {
-  background-color: var(--indicador-sim);
 }
 
 .indicador-nao {
   color: var(--text-muted);
-}
-
-.indicador-nao::before {
-  border: 2px solid #9aa6a0;
 }
 
 .campo-busca {
@@ -2477,5 +2456,238 @@ button:hover > .user-avatar {
 
   .login-capa {
     gap: 24px;
+  }
+}
+
+.ata-situacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 860px;
+  margin: 0 auto 16px;
+}
+
+.ata-documento {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 48px 56px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 12px 32px rgba(14, 47, 38, 0.08);
+  color: var(--text);
+}
+
+.ata-cabecalho {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+  border-bottom: 2px solid var(--line-strong);
+  text-align: center;
+}
+
+.ata-cabecalho h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.ata-cabecalho span {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.ata-sigla {
+  font-family: var(--font-mono);
+  font-size: 0.72rem !important;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--destaque) !important;
+}
+
+.ata-dados {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px 24px;
+  margin: 0 0 24px;
+}
+
+.ata-dados dt {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.ata-dados dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+
+.ata-texto {
+  line-height: 1.7;
+  text-align: justify;
+}
+
+.ata-tabela {
+  width: 100%;
+  margin: 24px 0;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.ata-tabela th {
+  padding: 8px 10px;
+  border-bottom: 2px solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-align: left;
+}
+
+.ata-tabela td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.ata-detalhe {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.ata-nota {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ata-resultado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 40px;
+  padding: 18px 20px;
+  margin-bottom: 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-muted);
+}
+
+.ata-resultado > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.ata-rotulo {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.ata-nota-final {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.ata-assinaturas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 40px 32px;
+  margin-top: 56px;
+}
+
+.ata-assinatura {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-size: 0.88rem;
+}
+
+.ata-linha {
+  width: 100%;
+  margin-bottom: 8px;
+  border-top: 1px solid var(--text);
+}
+
+@media (max-width: 767.98px) {
+  .ata-documento {
+    padding: 28px 20px;
+  }
+}
+
+@media print {
+  @page {
+    margin: 18mm;
+  }
+
+  body,
+  .main-content-wrapper,
+  .page-container {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .sidebar,
+  .topbar,
+  .page-header,
+  .nao-imprimir,
+  .alert {
+    display: none !important;
+  }
+
+  .app-layout,
+  .main-content-wrapper,
+  .page-container {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    animation: none !important;
+  }
+
+  .ata-documento {
+    max-width: none;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: #fff;
+    color: #000;
+  }
+
+  .ata-documento *,
+  .ata-sigla {
+    color: #000 !important;
+  }
+
+  .ata-resultado {
+    background: #fff;
+    border-color: #999;
+  }
+
+  .ata-tabela th,
+  .ata-tabela td,
+  .ata-cabecalho {
+    border-color: #999;
+  }
+
+  .ata-tabela tr,
+  .ata-assinaturas {
+    break-inside: avoid;
   }
 }

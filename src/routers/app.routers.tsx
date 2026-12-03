@@ -9,6 +9,7 @@ import AprovacaoPdf from '../pages/AprovacaoPdf';
 import SolicitarBanca from '../pages/SolicitarBanca';
 import AgendaBancas from '../pages/AgendaBancas';
 import AvaliacaoBanca from '../pages/AvaliacaoBanca';
+import AtaBanca from '../pages/AtaBanca';
 import Salas from '../pages/Salas';
 import Periodos from '../pages/Periodos';
 import Professores from '../pages/Professores';
@@ -26,6 +27,7 @@ const paginas: Array<{ rota: string; elemento: ReactElement }> = [
   { rota: ROTAS.salas, elemento: <Salas /> },
   { rota: ROTAS.periodos, elemento: <Periodos /> },
   { rota: ROTAS.professores, elemento: <Professores /> },
+  { rota: ROTAS.ataBanca, elemento: <AtaBanca /> },
 ];
 
 export const AppRouter = () => {
