@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import type { PerfilUsuario } from '../../models/Usuario';
+import { periodoService } from '../../services/periodoService';
+import { encontrarVigente } from '../../utils/periodos';
 import BotaoTema from '../BotaoTema';
 import Icon from '../Icon';
 
@@ -16,6 +18,20 @@ export default function Navbar() {
   const navigate = useNavigate();
   const [aberto, setAberto] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const [periodoAtual, setPeriodoAtual] = useState('—');
+
+  useEffect(() => {
+    let ativo = true;
+    periodoService
+      .listar()
+      .then((periodos) => {
+        if (ativo) setPeriodoAtual(encontrarVigente(periodos)?.descricao ?? '—');
+      })
+      .catch(() => undefined);
+    return () => {
+      ativo = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!aberto) return;
@@ -37,7 +53,7 @@ export default function Navbar() {
   return (
     <header className="topbar">
       <span className="topbar-periodo">
-        Período letivo<strong>2026-2</strong>
+        Período letivo<strong>{periodoAtual}</strong>
       </span>
 
       <div className="d-flex align-items-center gap-2">
