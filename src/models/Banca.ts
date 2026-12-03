@@ -5,7 +5,7 @@ export type ResultadoBanca = 'APROVADO' | 'APROVADO_COM_RESSALVAS' | 'REPROVADO'
 export interface Banca {
   id: number;
   tccId: number;
-  salaId: number | null;
+  salaId?: number;
   arquivoAvaliadoId: number;
   dataHoraInicio: string;
   duracaoMinutos: number;
@@ -37,7 +37,7 @@ export function fimDaBanca(banca: Pick<Banca, 'dataHoraInicio' | 'duracaoMinutos
 }
 
 export function encontrarConflitoDeSala(horario: HorarioBanca, bancas: Banca[]): Banca | undefined {
-  if (horario.salaId === null) return undefined;
+  if (horario.salaId === undefined) return undefined;
   return bancas.find(
     (b) =>
       b.id !== horario.id &&

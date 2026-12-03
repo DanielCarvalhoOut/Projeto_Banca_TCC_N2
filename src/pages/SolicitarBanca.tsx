@@ -259,7 +259,7 @@ export default function SolicitarBanca() {
       const agora = new Date().toISOString();
       const banca = await bancaService.criar({
         tccId: tcc.id,
-        salaId: usaSala ? Number(form.salaId) : null,
+        salaId: usaSala ? Number(form.salaId) : undefined,
         arquivoAvaliadoId: arquivo.id,
         dataHoraInicio,
         duracaoMinutos: Number(form.duracao),
