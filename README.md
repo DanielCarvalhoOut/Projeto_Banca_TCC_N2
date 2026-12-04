@@ -2,7 +2,7 @@
 
 Sistema web para agendar bancas de TCC e enviar o PDF do trabalho. O aluno cadastra o TCC e envia o PDF, o orientador aprova a versão que vai para a banca, o aluno solicita a defesa e a coordenação confirma, reagenda ou cancela. No dia da defesa, cada membro registra nota e parecer, e o sistema calcula a nota final e o resultado.
 
-## Integrantes
+## Integrante
 
 - Daniel Carvalho Coutinho
 
