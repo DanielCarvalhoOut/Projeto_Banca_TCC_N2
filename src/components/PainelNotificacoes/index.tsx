@@ -1,13 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useNotificacoes } from '../../context/NotificacoesContext';
+import type { Notificacao } from '../../models/Notificacao';
 import Icon from '../Icon';
 import ItemNotificacao from '../ItemNotificacao';
 
 const LIMITE = 6;
 
-export default function PainelNotificacoes() {
-  const { notificacoes, naoLidas, erro, marcarComoLida, marcarTodasComoLidas } = useNotificacoes();
+export interface PainelNotificacoesProps {
+  notificacoes: Notificacao[];
+  naoLidas: number;
+  erro: boolean;
+  marcarComoLida: (id: number) => void;
+  marcarTodasComoLidas: () => void;
+}
+
+export default function PainelNotificacoes({
+  notificacoes,
+  naoLidas,
+  erro,
+  marcarComoLida,
+  marcarTodasComoLidas,
+}: PainelNotificacoesProps) {
   const [aberto, setAberto] = useState(false);
   const areaRef = useRef<HTMLDivElement>(null);
 

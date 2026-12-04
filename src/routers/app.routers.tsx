@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { Route, Routes } from 'react-router-dom';
-import AppLayout from '../components/AppLayout';
+import AppLayout from './AppLayout';
 import Login from '../pages/Login';
 import PainelAluno from '../pages/PainelAluno';
 import PainelInicial from '../pages/PainelInicial';

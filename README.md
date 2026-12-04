@@ -79,11 +79,11 @@ Também há tema claro e escuro, com botão na barra superior e no login.
 
 ```
 src/
-├── components/   componentes visuais reutilizáveis, sem acesso à API
-├── context/      autenticação e tema
+├── components/   componentes visuais reutilizáveis; recebem tudo por props, sem acesso à API
+├── context/      autenticação, tema, período vigente e notificações
 ├── models/       interfaces e tipos das entidades e regras puras
 ├── pages/        telas; os cadastros ficam em pastas com Form e Table
-├── routers/      rotas e permissões por perfil
+├── routers/      rotas, permissões por perfil e o layout que liga os contextos aos componentes
 ├── services/     acesso à API (BaseService genérico e um serviço por recurso)
 └── utils/        formatadores e regras de período
 ```

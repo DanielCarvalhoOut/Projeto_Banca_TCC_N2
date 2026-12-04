@@ -1,6 +1,7 @@
 import { useState, type CSSProperties, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useTema } from '../context/TemaContext';
 import type { EstadoLogin } from '../routers/RotaProtegida';
 import { podeAcessar, ROTA_INICIAL } from '../routers/permissoes';
 import Alert from '../components/Alert';
@@ -42,6 +43,7 @@ export default function Login() {
   const [carregando, setCarregando] = useState(false);
 
   const { login, user, possuiAcesso } = useAuth();
+  const { tema, alternarTema } = useTema();
   const navigate = useNavigate();
   const location = useLocation();
   const rotaDesejada = (location.state as EstadoLogin | null)?.de;
@@ -95,7 +97,7 @@ export default function Login() {
   return (
     <div className="login">
       <ParticulasParalaxe />
-      <BotaoTema className="login-botao-tema" />
+      <BotaoTema escuro={tema === 'escuro'} aoAlternar={alternarTema} className="login-botao-tema" />
 
       <section className="login-capa" aria-label="Apresentação">
         <div className="login-marca subir">
