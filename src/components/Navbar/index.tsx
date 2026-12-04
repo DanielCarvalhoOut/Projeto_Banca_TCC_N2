@@ -1,11 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
-import { usePeriodoVigente } from '../../context/PeriodoVigenteContext';
-import type { PerfilUsuario } from '../../models/Usuario';
+import type { PerfilUsuario, Usuario } from '../../models/Usuario';
 import BotaoTema from '../BotaoTema';
 import Icon from '../Icon';
-import PainelNotificacoes from '../PainelNotificacoes';
+import PainelNotificacoes, { type PainelNotificacoesProps } from '../PainelNotificacoes';
 
 const rotuloPerfil: Record<PerfilUsuario, string> = {
   ALUNO: 'Aluno',
@@ -13,12 +10,18 @@ const rotuloPerfil: Record<PerfilUsuario, string> = {
   COORDENADOR: 'Coordenação',
 };
 
-export default function Navbar() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+interface NavbarProps {
+  user: Usuario | null;
+  periodoAtual: string;
+  temaEscuro: boolean;
+  aoAlternarTema: () => void;
+  aoSair: () => void;
+  notificacoes: PainelNotificacoesProps;
+}
+
+export default function Navbar({ user, periodoAtual, temaEscuro, aoAlternarTema, aoSair, notificacoes }: NavbarProps) {
   const [aberto, setAberto] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-  const periodoAtual = usePeriodoVigente()?.descricao ?? '—';
 
   useEffect(() => {
     if (!aberto) return;
@@ -44,8 +47,8 @@ export default function Navbar() {
       </span>
 
       <div className="d-flex align-items-center gap-2">
-        <BotaoTema />
-        <PainelNotificacoes />
+        <BotaoTema escuro={temaEscuro} aoAlternar={aoAlternarTema} />
+        <PainelNotificacoes {...notificacoes} />
 
         <div className="position-relative" ref={menuRef}>
           <button
@@ -77,10 +80,7 @@ export default function Navbar() {
                   type="button"
                   role="menuitem"
                   className="dropdown-item small d-flex align-items-center gap-2"
-                  onClick={() => {
-                    logout();
-                    navigate('/login', { replace: true });
-                  }}
+                  onClick={aoSair}
                 >
                   <Icon name="box-arrow-right" />
                   Sair

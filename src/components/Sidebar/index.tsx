@@ -1,5 +1,4 @@
-import { Link, useLocation } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import { Link } from 'react-router-dom';
 import type { PerfilUsuario } from '../../models/Usuario';
 import Icon, { type IconName } from '../Icon';
 import Logo from '../Logo';
@@ -39,10 +38,12 @@ const rotuloPerfil: Record<PerfilUsuario, string> = {
   COORDENADOR: 'Coordenação',
 };
 
-export default function Sidebar() {
-  const location = useLocation();
-  const { user } = useAuth();
-  const perfil = user?.perfil ?? 'ALUNO';
+interface SidebarProps {
+  perfil: PerfilUsuario;
+  rotaAtual: string;
+}
+
+export default function Sidebar({ perfil, rotaAtual }: SidebarProps) {
 
   return (
     <aside className="sidebar">
@@ -54,7 +55,7 @@ export default function Sidebar() {
         <span className="sidebar-section">{rotuloPerfil[perfil]}</span>
         <ul className="sidebar-nav">
           {menus[perfil].map((item) => {
-            const ativo = location.pathname === item.rota;
+            const ativo = rotaAtual === item.rota;
             return (
               <li className="sidebar-item" key={item.rota}>
                 <Link
