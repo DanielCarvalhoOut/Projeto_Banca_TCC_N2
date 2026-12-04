@@ -243,7 +243,7 @@ export default function AvaliacaoBanca() {
             usuarioId: usuarioAluno.id,
             bancaId: banca.id,
             tipo: 'RESULTADO',
-            mensagem: `Resultado da banca: ${calculado.resultado} com nota final ${calculado.notaFinal
+            mensagem: `Resultado da banca: ${rotuloResultado[calculado.resultado].toLowerCase()} com nota final ${calculado.notaFinal
               .toFixed(2)
               .replace('.', ',')}.`,
             lida: false,
@@ -254,7 +254,7 @@ export default function AvaliacaoBanca() {
           tipo: 'success',
           texto: `Avaliação registrada. Todos os titulares avaliaram: nota final ${calculado.notaFinal
             .toFixed(2)
-            .replace('.', ',')} — ${calculado.resultado}.`,
+            .replace('.', ',')} — ${rotuloResultado[calculado.resultado].toLowerCase()}.`,
         });
       } else {
         const faltam = membrosTitulares(membros).length - avaliacoesDaBanca.length;
