@@ -333,6 +333,7 @@ export default function PainelInicial() {
       <PageHeader
         eyebrow={ehCoordenador ? 'Coordenação · Início' : 'Área do professor · Início'}
         title={`Olá, ${primeiroNome}.`}
+        tituloAba="Início"
         subtitle={
           ehCoordenador
             ? `Visão geral das bancas${vigente ? ` do período ${vigente.descricao}` : ''} e o que precisa da coordenação.`

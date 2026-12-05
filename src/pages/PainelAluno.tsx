@@ -178,7 +178,12 @@ export default function PainelAluno() {
 
   return (
     <div>
-      <PageHeader eyebrow="Área do aluno" title={`Olá, ${primeiroNome}.`} subtitle="Acompanhe o andamento do seu TCC." />
+      <PageHeader
+        eyebrow="Área do aluno"
+        title={`Olá, ${primeiroNome}.`}
+        tituloAba="Início"
+        subtitle="Acompanhe o andamento do seu TCC."
+      />
 
       {erro && <Alert variant="danger">{erro}</Alert>}
 
