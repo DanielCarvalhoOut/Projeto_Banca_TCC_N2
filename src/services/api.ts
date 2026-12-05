@@ -1,4 +1,4 @@
-const BASE_URL = import.meta.env.VITE_API_URL;
+const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001';
 
 const TENTATIVAS = 5;
 const ESPERA_ENTRE_TENTATIVAS_MS = 400;
